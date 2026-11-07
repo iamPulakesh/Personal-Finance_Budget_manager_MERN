@@ -1,0 +1,6 @@
+export const BCRYPT_SALT_ROUNDS = 10;
+
+export const AUTH_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000;
+export const AUTH_RATE_LIMIT_MAX_REQUESTS = 20;
+
+export const MONGO_DUPLICATE_KEY_CODE = 11000;

@@ -1,0 +1,13 @@
+{
+  "name": "personal-finance-budget-manager",
+  "private": true,
+  "description": "Personal Finance & Budget Manager (MERN) - workspace root",
+  "scripts": {
+    "dev": "pnpm -r --parallel run dev",
+    "build": "pnpm --filter client run build",
+    "lint": "pnpm -r run lint",
+    "format": "pnpm -r run format",
+    "test": "pnpm --filter server run test",
+    "seed": "pnpm --filter server run seed"
+  }
+}

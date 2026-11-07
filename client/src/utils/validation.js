@@ -1,0 +1,72 @@
+import { VALIDATION } from "./constants.js";
+import { getToday } from "./dates.js";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const hasMoneyPrecision = (value) => Math.round(value * 100) / 100 === value;
+
+// validators return { field: message }; an empty object means valid
+
+function validateAmount(value, label) {
+  const amount = Number(value);
+  if (value === "" || Number.isNaN(amount)) return `${label} is required`;
+  if (amount < VALIDATION.MIN_AMOUNT) return `${label} must be greater than zero`;
+  if (amount > VALIDATION.MAX_AMOUNT) return `${label} is too large`;
+  if (!hasMoneyPrecision(amount)) return `${label} can have at most 2 decimal places`;
+  return undefined;
+}
+
+const withoutEmpty = (errors) =>
+  Object.fromEntries(Object.entries(errors).filter(([, message]) => message));
+
+export function validateLogin({ email, password }) {
+  return withoutEmpty({
+    email: EMAIL_PATTERN.test(email.trim()) ? undefined : "Enter a valid email address",
+    password: password ? undefined : "Password is required",
+  });
+}
+
+export function validateRegister({ name, email, password }) {
+  let passwordError;
+  if (password.length < VALIDATION.PASSWORD_MIN_LENGTH) {
+    passwordError = `Password must be at least ${VALIDATION.PASSWORD_MIN_LENGTH} characters`;
+  } else if (password.length > VALIDATION.PASSWORD_MAX_LENGTH) {
+    passwordError = `Password must be at most ${VALIDATION.PASSWORD_MAX_LENGTH} characters`;
+  }
+
+  let nameError;
+  if (!name.trim()) nameError = "Name is required";
+  else if (name.trim().length > VALIDATION.NAME_MAX_LENGTH) {
+    nameError = `Name must be at most ${VALIDATION.NAME_MAX_LENGTH} characters`;
+  }
+
+  return withoutEmpty({
+    name: nameError,
+    email: EMAIL_PATTERN.test(email.trim()) ? undefined : "Enter a valid email address",
+    password: passwordError,
+  });
+}
+
+export function validateTransaction({ type, amount, category, description, date }) {
+  let dateError;
+  if (!date) dateError = "Date is required";
+  else if (date > getToday()) dateError = "Date cannot be in the future";
+
+  return withoutEmpty({
+    type: type ? undefined : "Choose a type",
+    amount: validateAmount(amount, "Amount"),
+    category: category ? undefined : "Choose a category",
+    description:
+      description.length > VALIDATION.DESCRIPTION_MAX_LENGTH
+        ? `Description must be at most ${VALIDATION.DESCRIPTION_MAX_LENGTH} characters`
+        : undefined,
+    date: dateError,
+  });
+}
+
+export function validateBudget({ category, limit }) {
+  return withoutEmpty({
+    category: category ? undefined : "Choose a category",
+    limit: validateAmount(limit, "Budget limit"),
+  });
+}
