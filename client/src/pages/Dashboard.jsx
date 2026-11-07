@@ -5,6 +5,7 @@ import { AsyncContent } from "../components/AsyncContent.jsx";
 import { Card } from "../components/Card.jsx";
 import { EmptyState } from "../components/EmptyState.jsx";
 import { MonthPicker } from "../components/MonthPicker.jsx";
+import { PageHero } from "../components/PageHero.jsx";
 import { BudgetProgressList } from "../features/budgets/BudgetProgressList.jsx";
 import { ExpensePieChart } from "../features/dashboard/ExpensePieChart.jsx";
 import { SummaryCards } from "../features/dashboard/SummaryCards.jsx";
@@ -18,38 +19,40 @@ export default function Dashboard() {
 
   return (
     <>
-      <div className="page__header">
-        <h1>Dashboard</h1>
+      <PageHero
+        title="Your month, at a glance"
+        description="Income, spending and budget progress for the month you pick."
+      >
         <MonthPicker value={month} onChange={setMonth} />
-      </div>
+      </PageHero>
 
       <AsyncContent hasData={data !== null} loading={loading} error={error} onRetry={reload}>
         {data && (
-          <div className="stack">
+          <>
             <SummaryCards totals={data.totals} />
-            <div className="grid-2">
+            <div className="split">
               <Card title="Spending by category">
                 {data.expenseByCategory.length > 0 ? (
                   <ExpensePieChart data={data.expenseByCategory} />
                 ) : (
                   <EmptyState
                     title="No expenses this month"
-                    message="Expenses you record will show up here."
+                    message="Add a transaction and it will show up here."
                   />
                 )}
               </Card>
-              <Card title="Budgets" action={<Link to="/budgets">Manage</Link>}>
+              <Card title="Budgets" action={<Link to="/budgets">Manage →</Link>}>
                 {data.budgets.length > 0 ? (
                   <BudgetProgressList budgets={data.budgets} />
                 ) : (
                   <EmptyState
                     title="No budgets set"
-                    message="Set a monthly limit to track your spending."
+                    message="Give a category a monthly limit to track it."
                   />
                 )}
               </Card>
             </div>
-          </div>
+          </>
         )}
       </AsyncContent>
     </>

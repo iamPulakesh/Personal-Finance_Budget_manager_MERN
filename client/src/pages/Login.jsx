@@ -16,7 +16,10 @@ export default function Login() {
 
   return (
     <>
-      <h1>Welcome back</h1>
+      <div>
+        <h1>Welcome back</h1>
+        <p className="lead">Log in to pick up where you left off.</p>
+      </div>
       <form className="form" onSubmit={handleSubmit} noValidate>
         <Notice message={submitError} />
         <Input

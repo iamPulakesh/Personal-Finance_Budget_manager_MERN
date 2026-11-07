@@ -1,12 +1,8 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
+import { Brand } from "../components/Brand.jsx";
 import { Button } from "../components/Button.jsx";
 import { useAuth } from "../hooks/useAuth.js";
-
-const NAV_ITEMS = [
-  { to: "/", label: "Dashboard", end: true },
-  { to: "/transactions", label: "Transactions" },
-  { to: "/budgets", label: "Budgets" },
-];
+import { NAV_ITEMS } from "../utils/constants.js";
 
 export function AppLayout() {
   const { user, logout } = useAuth();
@@ -15,7 +11,9 @@ export function AppLayout() {
     <>
       <header className="navbar">
         <div className="navbar__inner">
-          <span className="brand">Finance Manager</span>
+          <Link to="/" aria-label="Dashboard">
+            <Brand />
+          </Link>
           <nav className="navbar__links" aria-label="Main">
             {NAV_ITEMS.map(({ to, label, end }) => (
               <NavLink key={to} to={to} end={end}>
@@ -31,7 +29,7 @@ export function AppLayout() {
           </div>
         </div>
       </header>
-      <main className="page">
+      <main className="shell">
         <Outlet />
       </main>
     </>

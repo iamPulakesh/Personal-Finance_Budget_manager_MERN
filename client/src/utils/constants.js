@@ -25,12 +25,13 @@ export const VALIDATION = Object.freeze({
   AMOUNT_STEP: 0.01,
 });
 
-export const CHART_COLORS = Object.freeze([
-  "#4f46e5",
-  "#0ea5e9",
-  "#14b8a6",
-  "#f59e0b",
-  "#ec4899",
-  "#8b5cf6",
-  "#64748b",
+// colors are defined in index.css (--chart-1 ... --chart-7)
+export const CHART_COLORS = Object.freeze(
+  Array.from({ length: 7 }, (_, index) => `var(--chart-${index + 1})`),
+);
+
+export const NAV_ITEMS = Object.freeze([
+  { to: "/", label: "Dashboard", end: true },
+  { to: "/transactions", label: "Transactions" },
+  { to: "/budgets", label: "Budgets" },
 ]);

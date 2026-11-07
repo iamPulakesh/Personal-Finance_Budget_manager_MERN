@@ -4,6 +4,7 @@ import { Button } from "../components/Button.jsx";
 import { EmptyState } from "../components/EmptyState.jsx";
 import { Modal } from "../components/Modal.jsx";
 import { Notice } from "../components/Notice.jsx";
+import { PageHero } from "../components/PageHero.jsx";
 import { DeleteConfirmModal } from "../features/transactions/DeleteConfirmModal.jsx";
 import { TransactionFilters } from "../features/transactions/TransactionFilters.jsx";
 import { TransactionForm } from "../features/transactions/TransactionForm.jsx";
@@ -53,10 +54,12 @@ export default function Transactions() {
 
   return (
     <>
-      <div className="page__header">
-        <h1>Transactions</h1>
+      <PageHero
+        title="Every rupee, written down"
+        description="What came in and what went out. Filter it, edit it, delete it."
+      >
         <Button onClick={() => setEditor({ transaction: null })}>Add transaction</Button>
-      </div>
+      </PageHero>
 
       <Notice {...notice} onDismiss={dismiss} />
       <TransactionFilters
