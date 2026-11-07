@@ -1,10 +1,7 @@
-export function Card({ title, action, children }) {
+export function Card({ title, children }) {
   return (
     <section className="panel">
-      <header className="panel__header">
-        <h2>{title}</h2>
-        {action}
-      </header>
+      <h2 className="panel__title">{title}</h2>
       {children}
     </section>
   );
