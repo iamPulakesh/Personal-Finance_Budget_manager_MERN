@@ -41,12 +41,12 @@
   --radius-lg: 0.75rem;
   --nav-height: 3.5rem;
 
-  --text-xs: 0.8125rem;
-  --text-sm: 0.875rem;
-  --text-md: 0.9375rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
+  --text-xs: 0.875rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.375rem;
 }
 
 /* ---------- Base ---------- */
@@ -339,6 +339,11 @@ button {
   color: var(--color-muted);
 }
 
+.navbar__user strong {
+  font-weight: 500;
+  color: var(--color-text);
+}
+
 .shell {
   min-height: calc(100vh - var(--nav-height));
 }
@@ -368,7 +373,7 @@ button {
 }
 
 .hero .lead {
-  max-width: 34rem;
+  max-width: 42rem;
   font-size: var(--text-lg);
   margin-top: var(--space-4);
 }
@@ -434,7 +439,7 @@ button {
 }
 
 .stat__value {
-  font-size: clamp(1.5rem, 3.4vw, 2.25rem);
+  font-size: clamp(1.5rem, 3.4vw, 2rem);
   font-weight: 500;
   line-height: 1.15;
 }
@@ -465,20 +470,10 @@ button {
   padding: var(--space-6) var(--gutter);
 }
 
-.panel__header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+.panel__title {
   margin-bottom: var(--space-5);
-}
-
-.panel__header h2 {
   font-size: var(--text-lg);
   font-weight: 500;
-}
-
-.panel__header a {
-  font-size: var(--text-md);
 }
 
 .chart-legend-label {
@@ -610,7 +605,7 @@ button {
 }
 
 .table td {
-  font-size: var(--text-base);
+  font-size: var(--text-md);
 }
 
 .table tbody tr:hover {
@@ -773,7 +768,7 @@ button {
   }
 
   .stat__value {
-    font-size: 2.25rem;
+    font-size: 2rem;
   }
 
   .split > .panel + .panel {

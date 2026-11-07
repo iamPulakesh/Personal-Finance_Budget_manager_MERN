@@ -1,5 +1,4 @@
 import { useCallback, useState } from "react";
-import { Link } from "react-router-dom";
 import { getDashboard } from "../api/dashboardApi.js";
 import { AsyncContent } from "../components/AsyncContent.jsx";
 import { Card } from "../components/Card.jsx";
@@ -41,7 +40,7 @@ export default function Dashboard() {
                   />
                 )}
               </Card>
-              <Card title="Budgets" action={<Link to="/budgets">Manage →</Link>}>
+              <Card title="Budgets">
                 {data.budgets.length > 0 ? (
                   <BudgetProgressList budgets={data.budgets} />
                 ) : (
