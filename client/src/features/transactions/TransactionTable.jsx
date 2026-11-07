@@ -1,16 +1,23 @@
+import { Badge } from "../../components/Badge.jsx";
 import { Button } from "../../components/Button.jsx";
 import { TRANSACTION_TYPES } from "../../utils/constants.js";
 import { formatDate } from "../../utils/dates.js";
 import { formatCurrency } from "../../utils/format.js";
+
+const TYPE_TONE = {
+  [TRANSACTION_TYPES.INCOME]: "success",
+  [TRANSACTION_TYPES.EXPENSE]: "danger",
+};
 
 export function TransactionTable({ transactions, onEdit, onDelete }) {
   return (
     <table className="table">
       <thead>
         <tr>
-          <th>Date</th>
           <th>Description</th>
           <th>Category</th>
+          <th>Type</th>
+          <th>Date</th>
           <th className="table__amount">Amount</th>
           <th>
             <span className="visually-hidden">Actions</span>
@@ -22,10 +29,19 @@ export function TransactionTable({ transactions, onEdit, onDelete }) {
           const isIncome = transaction.type === TRANSACTION_TYPES.INCOME;
           return (
             <tr key={transaction.id}>
-              <td data-label="Date">{formatDate(transaction.date)}</td>
-              <td data-label="Description">{transaction.description || "-"}</td>
-              <td data-label="Category">{transaction.category}</td>
-              <td data-label="Amount" className={`table__amount amount--${transaction.type}`}>
+              <td data-label="Description" className="table__name">
+                {transaction.description || "-"}
+              </td>
+              <td data-label="Category" className="table__muted">
+                {transaction.category}
+              </td>
+              <td data-label="Type">
+                <Badge tone={TYPE_TONE[transaction.type]}>{transaction.type}</Badge>
+              </td>
+              <td data-label="Date" className="table__muted mono">
+                {formatDate(transaction.date)}
+              </td>
+              <td data-label="Amount" className={`table__amount mono amount--${transaction.type}`}>
                 {isIncome ? "+" : "-"}
                 {formatCurrency(transaction.amount)}
               </td>

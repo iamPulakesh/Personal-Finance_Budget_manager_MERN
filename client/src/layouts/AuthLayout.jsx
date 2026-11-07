@@ -1,10 +1,11 @@
 import { Outlet } from "react-router-dom";
+import { Brand } from "../components/Brand.jsx";
 
 export function AuthLayout() {
   return (
     <main className="auth">
       <div className="auth__card">
-        <p className="brand">Finance Manager</p>
+        <Brand />
         <Outlet />
       </div>
     </main>

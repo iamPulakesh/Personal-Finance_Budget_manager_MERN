@@ -6,6 +6,7 @@ import { EmptyState } from "../components/EmptyState.jsx";
 import { Modal } from "../components/Modal.jsx";
 import { MonthPicker } from "../components/MonthPicker.jsx";
 import { Notice } from "../components/Notice.jsx";
+import { PageHero } from "../components/PageHero.jsx";
 import { BudgetForm } from "../features/budgets/BudgetForm.jsx";
 import { BudgetProgressList } from "../features/budgets/BudgetProgressList.jsx";
 import { useCategories } from "../hooks/useCategories.js";
@@ -33,23 +34,25 @@ export default function Budgets() {
 
   return (
     <>
-      <div className="page__header">
-        <h1>Budgets</h1>
-        <div className="page__actions">
-          <MonthPicker value={month} onChange={setMonth} />
-          <Button onClick={() => setEditor({ budget: null })}>Set budget</Button>
-        </div>
-      </div>
+      <PageHero
+        title="Set a limit. Stay under it."
+        description="One limit per category, per month. We flag it at 80% and again at 100%."
+      >
+        <MonthPicker value={month} onChange={setMonth} />
+        <Button onClick={() => setEditor({ budget: null })}>Set budget</Button>
+      </PageHero>
 
       <Notice {...notice} onDismiss={dismiss} />
 
       <AsyncContent hasData={data !== null} loading={loading} error={error} onRetry={reload}>
         {data?.budgets.length > 0 ? (
-          <BudgetProgressList budgets={data.budgets} onEdit={(budget) => setEditor({ budget })} />
+          <div className="section">
+            <BudgetProgressList budgets={data.budgets} onEdit={(budget) => setEditor({ budget })} />
+          </div>
         ) : (
           <EmptyState
             title="No budgets for this month"
-            message="Set a limit for an expense category to track how much you have spent."
+            message="Set a limit for an expense category to see how much of it you have used."
           />
         )}
       </AsyncContent>
