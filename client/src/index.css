@@ -25,7 +25,6 @@
   --chart-7: #94a3b8;
 
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -103,7 +102,6 @@ button {
 }
 
 .mono {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 

@@ -2,7 +2,7 @@ import { Badge } from "../../components/Badge.jsx";
 import { Button } from "../../components/Button.jsx";
 import { ProgressBar } from "../../components/ProgressBar.jsx";
 import { BUDGET_STATUS } from "../../utils/constants.js";
-import { formatCurrency, formatPercent } from "../../utils/format.js";
+import { formatCurrency } from "../../utils/format.js";
 
 const STATUS_BADGE = {
   [BUDGET_STATUS.OK]: { tone: "success", label: "on track" },
@@ -38,9 +38,7 @@ export function BudgetProgressList({ budgets, onEdit }) {
               label={`${budget.category} budget used`}
             />
             <div className="budget-item__footer">
-              <span className="budget-item__message mono">
-                {formatPercent(budget.percentUsed)} used · {getRemainingMessage(budget)}
-              </span>
+              <span className="budget-item__message mono">{getRemainingMessage(budget)}</span>
               {onEdit && (
                 <Button variant="secondary" onClick={() => onEdit(budget)}>
                   Edit

@@ -4,8 +4,6 @@ const currencyFormatter = new Intl.NumberFormat(LOCALE, { style: "currency", cur
 
 export const formatCurrency = (amount) => currencyFormatter.format(amount);
 
-export const formatPercent = (percent) => `${Math.round(percent)}%`;
-
 export const toOptions = (values) => values.map((value) => ({ value, label: value }));
 
 export function getErrorMessage(error) {
