@@ -34,10 +34,7 @@ export default function Budgets() {
 
   return (
     <>
-      <PageHero
-        title="Set a limit. Stay under it."
-        description="One limit per category, per month. We flag it at 80% and again at 100%."
-      >
+      <PageHero title=" Budgets & Limits">
         <MonthPicker value={month} onChange={setMonth} />
         <Button onClick={() => setEditor({ budget: null })}>Set budget</Button>
       </PageHero>

@@ -18,10 +18,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHero
-        title="Your month, at a glance"
-        description="Income, spending and budget progress for the month you pick."
-      >
+      <PageHero title="Your month, at a glance">
         <MonthPicker value={month} onChange={setMonth} />
       </PageHero>
 
