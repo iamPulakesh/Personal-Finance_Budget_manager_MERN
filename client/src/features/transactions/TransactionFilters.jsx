@@ -6,7 +6,17 @@ import { toOptions } from "../../utils/format.js";
 
 export function TransactionFilters({ categories, filters, onChange, onReset }) {
   const allCategories = [...new Set([...categories.income, ...categories.expense])];
+  // with a type picked, only that type's categories are offered
+  const categoryOptions = filters.type ? categories[filters.type] : allCategories;
+
   const handleChange = (event) => onChange({ [event.target.name]: event.target.value });
+
+  // drop the selected category if it does not belong to the new type
+  const handleTypeChange = (event) => {
+    const type = event.target.value;
+    const keepsCategory = !type || categories[type].includes(filters.category);
+    onChange({ type, category: keepsCategory ? filters.category : "" });
+  };
 
   return (
     <div className="filters">
@@ -14,7 +24,7 @@ export function TransactionFilters({ categories, filters, onChange, onReset }) {
         label="Type"
         name="type"
         value={filters.type}
-        onChange={handleChange}
+        onChange={handleTypeChange}
         options={TRANSACTION_TYPE_OPTIONS}
         placeholder="All types"
       />
@@ -23,7 +33,7 @@ export function TransactionFilters({ categories, filters, onChange, onReset }) {
         name="category"
         value={filters.category}
         onChange={handleChange}
-        options={toOptions(allCategories)}
+        options={toOptions(categoryOptions)}
         placeholder="All categories"
       />
       <Input
