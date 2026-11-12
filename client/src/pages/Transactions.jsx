@@ -54,10 +54,7 @@ export default function Transactions() {
 
   return (
     <>
-      <PageHero
-        title="Every rupee, written down"
-        description="What came in and what went out. Filter it, edit it, delete it."
-      >
+      <PageHero title="Transaction history">
         <Button onClick={() => setEditor({ transaction: null })}>Add transaction</Button>
       </PageHero>
 

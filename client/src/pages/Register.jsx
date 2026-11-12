@@ -17,10 +17,7 @@ export default function Register() {
 
   return (
     <>
-      <div>
-        <h1>Create your account</h1>
-        <p className="lead">Start tracking in under a minute.</p>
-      </div>
+      <h1>Create your account</h1>
       <form className="form" onSubmit={handleSubmit} noValidate>
         <Notice message={submitError} />
         <Input

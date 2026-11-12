@@ -411,6 +411,12 @@ button {
   letter-spacing: -0.03em;
 }
 
+/* submit button sizes to its label instead of stretching across the card */
+.auth__card .form > .btn {
+  align-self: center;
+  padding: 0.45rem 1.25rem;
+}
+
 .auth__switch {
   font-size: var(--text-md);
   color: var(--color-muted);
