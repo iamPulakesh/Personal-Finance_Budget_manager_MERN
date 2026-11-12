@@ -9,7 +9,7 @@ category and seeing the state of your finances on a dashboard.
 - **Transactions** – create, list, edit and delete income/expense entries (type, amount, category,
   description, date). The list can be filtered by type, category and month and is paginated.
 - **Categories** – a fixed set defined once on the server (`server/src/constants/categories.js`).
-- **Budgets** – set a monthly limit per expense category (create-or-update). Each budget shows
+- **Budgets** – set a monthly limit per expense category (create-or-update) or delete it. Each budget shows
   spent vs. limit with a progress bar that turns amber at 80 % and red at 100 %.
 - **Dashboard** – for a chosen month: total income, total expense, net balance, an
   expense-by-category pie chart and the budget progress list. All numbers are aggregated by

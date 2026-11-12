@@ -5,13 +5,13 @@ import { EmptyState } from "../components/EmptyState.jsx";
 import { Modal } from "../components/Modal.jsx";
 import { Notice } from "../components/Notice.jsx";
 import { PageHero } from "../components/PageHero.jsx";
-import { DeleteConfirmModal } from "../features/transactions/DeleteConfirmModal.jsx";
 import { TransactionFilters } from "../features/transactions/TransactionFilters.jsx";
 import { TransactionForm } from "../features/transactions/TransactionForm.jsx";
 import { TransactionTable } from "../features/transactions/TransactionTable.jsx";
 import { useCategories } from "../hooks/useCategories.js";
 import { useNotice } from "../hooks/useNotice.js";
 import { useTransactions } from "../hooks/useTransactions.js";
+import { getErrorMessage } from "../utils/format.js";
 
 export default function Transactions() {
   const categories = useCategories();
@@ -34,7 +34,8 @@ export default function Transactions() {
 
   // null = closed, { transaction: null } = adding
   const [editor, setEditor] = useState(null);
-  const [transactionToDelete, setTransactionToDelete] = useState(null);
+  // id of the transaction being deleted, so its button can show progress
+  const [deletingId, setDeletingId] = useState(null);
 
   const handleSave = async (payload) => {
     const isEditing = Boolean(editor.transaction);
@@ -44,10 +45,17 @@ export default function Transactions() {
     showSuccess(isEditing ? "Transaction updated" : "Transaction added");
   };
 
-  const handleDelete = async () => {
-    await remove(transactionToDelete.id);
-    setTransactionToDelete(null);
-    showSuccess("Transaction deleted");
+  // deletes straight away, no confirmation step
+  const handleDelete = async (transaction) => {
+    setDeletingId(transaction.id);
+    try {
+      await remove(transaction.id);
+      showSuccess("Transaction deleted");
+    } catch (deleteError) {
+      showError(getErrorMessage(deleteError));
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const hasActiveFilters = Object.values(filters).some(Boolean);
@@ -72,7 +80,8 @@ export default function Transactions() {
             <TransactionTable
               transactions={transactions}
               onEdit={(transaction) => setEditor({ transaction })}
-              onDelete={setTransactionToDelete}
+              onDelete={handleDelete}
+              deletingId={deletingId}
             />
             <div className="pagination">
               <Button
@@ -118,14 +127,6 @@ export default function Transactions() {
             onCancel={() => setEditor(null)}
           />
         </Modal>
-      )}
-
-      {transactionToDelete && (
-        <DeleteConfirmModal
-          transaction={transactionToDelete}
-          onConfirm={handleDelete}
-          onCancel={() => setTransactionToDelete(null)}
-        />
       )}
     </>
   );
