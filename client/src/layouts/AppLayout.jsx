@@ -11,7 +11,7 @@ export function AppLayout() {
     <>
       <header className="navbar">
         <div className="navbar__inner">
-          <Link to="/" aria-label="Dashboard">
+          <Link to="/" aria-label="Dashboard" className="navbar__brand">
             <Brand />
           </Link>
           <nav className="navbar__links" aria-label="Main">

@@ -309,6 +309,13 @@ button {
   padding: 0 var(--gutter);
 }
 
+.navbar__brand {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  font-size: var(--text-base);
+}
+
 .navbar__links {
   display: flex;
   flex: 1;
