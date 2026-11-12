@@ -1,4 +1,5 @@
 import { Budget } from "../src/models/Budget.js";
+import { Transaction } from "../src/models/Transaction.js";
 import {
   API,
   OTHER_MONTH,
@@ -99,6 +100,41 @@ describe("GET /budgets", () => {
     const { token } = await registerUser();
 
     const response = await http().get(`${API}/budgets`).set(bearer(token));
+
+    expect(response.status).toBe(400);
+  });
+});
+
+describe("DELETE /budgets/:id", () => {
+  it("deletes the user's own budget and keeps its transactions", async () => {
+    const { id: userId, token } = await registerUser();
+    const created = await saveBudget(token);
+    const { id } = created.body.data.budget;
+    await seedTransactions(userId, [{ category: "Food", amount: 100 }]);
+
+    const response = await http().delete(`${API}/budgets/${id}`).set(bearer(token));
+
+    expect(response.status).toBe(200);
+    expect(await Budget.findById(id)).toBeNull();
+    expect(await Transaction.countDocuments({ user: userId })).toBe(1);
+  });
+
+  it("returns 404 and keeps another user's budget", async () => {
+    const owner = await registerUser();
+    const intruder = await registerUser({ email: "intruder@example.com" });
+    const created = await saveBudget(owner.token);
+    const { id } = created.body.data.budget;
+
+    const response = await http().delete(`${API}/budgets/${id}`).set(bearer(intruder.token));
+
+    expect(response.status).toBe(404);
+    expect(await Budget.findById(id)).not.toBeNull();
+  });
+
+  it("rejects a malformed id", async () => {
+    const { token } = await registerUser();
+
+    const response = await http().delete(`${API}/budgets/not-an-id`).set(bearer(token));
 
     expect(response.status).toBe(400);
   });

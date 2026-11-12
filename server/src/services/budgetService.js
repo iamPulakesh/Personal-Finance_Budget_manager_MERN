@@ -4,6 +4,7 @@ import {
   BUDGET_WARNING_PERCENT,
 } from "../constants/budget.js";
 import { Budget } from "../models/Budget.js";
+import { ApiError } from "../utils/ApiError.js";
 import { roundMoney } from "../utils/money.js";
 import { getExpenseTotalsByCategory } from "./transactionService.js";
 
@@ -25,6 +26,13 @@ export function upsertBudget(userId, { category, month, limit }) {
     { $set: { limit } },
     { returnDocument: "after", upsert: true, runValidators: true },
   );
+}
+
+/** Deletes only the user's own budget; transactions are untouched. */
+export async function deleteBudget(userId, id) {
+  const budget = await Budget.findOneAndDelete({ _id: id, user: userId });
+
+  if (!budget) throw ApiError.notFound("Budget not found");
 }
 
 /** A month's budgets with the amount spent so far. */

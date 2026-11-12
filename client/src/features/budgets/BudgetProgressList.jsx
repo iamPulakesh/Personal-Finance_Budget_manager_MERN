@@ -16,7 +16,8 @@ function getRemainingMessage({ spent, limit }) {
   return `${formatCurrency(limit - spent)} left`;
 }
 
-export function BudgetProgressList({ budgets, onEdit }) {
+// onEdit / onDelete are optional; without them the list is read-only (dashboard)
+export function BudgetProgressList({ budgets, onEdit, onDelete, deletingId }) {
   return (
     <ul className="budget-list">
       {budgets.map((budget) => {
@@ -39,10 +40,23 @@ export function BudgetProgressList({ budgets, onEdit }) {
             />
             <div className="budget-item__footer">
               <span className="budget-item__message mono">{getRemainingMessage(budget)}</span>
-              {onEdit && (
-                <Button variant="secondary" onClick={() => onEdit(budget)}>
-                  Edit
-                </Button>
+              {(onEdit || onDelete) && (
+                <div className="budget-item__actions">
+                  {onEdit && (
+                    <Button variant="secondary" onClick={() => onEdit(budget)}>
+                      Edit
+                    </Button>
+                  )}
+                  {onDelete && (
+                    <Button
+                      variant="danger"
+                      isLoading={deletingId === budget.id}
+                      onClick={() => onDelete(budget)}
+                    >
+                      Delete
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
           </li>

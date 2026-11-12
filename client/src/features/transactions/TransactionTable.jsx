@@ -9,7 +9,7 @@ const TYPE_TONE = {
   [TRANSACTION_TYPES.EXPENSE]: "danger",
 };
 
-export function TransactionTable({ transactions, onEdit, onDelete }) {
+export function TransactionTable({ transactions, onEdit, onDelete, deletingId }) {
   return (
     <table className="table">
       <thead>
@@ -49,7 +49,11 @@ export function TransactionTable({ transactions, onEdit, onDelete }) {
                 <Button variant="secondary" onClick={() => onEdit(transaction)}>
                   Edit
                 </Button>
-                <Button variant="danger" onClick={() => onDelete(transaction)}>
+                <Button
+                  variant="danger"
+                  isLoading={deletingId === transaction.id}
+                  onClick={() => onDelete(transaction)}
+                >
                   Delete
                 </Button>
               </td>
