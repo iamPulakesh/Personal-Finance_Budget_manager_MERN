@@ -8,7 +8,6 @@
     "build": "pnpm --filter client run build",
     "lint": "pnpm -r run lint",
     "format": "pnpm -r run format",
-    "test": "pnpm --filter server run test",
     "seed": "pnpm --filter server run seed"
   }
 }

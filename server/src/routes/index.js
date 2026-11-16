@@ -7,6 +7,9 @@ import transactionRoutes from "./transactionRoutes.js";
 
 const router = Router();
 
+// public keep-alive / uptime check
+router.get("/health", (_req, res) => res.json({ status: "ok" }));
+
 router.use("/auth", authRoutes);
 router.use("/categories", categoryRoutes);
 router.use("/transactions", transactionRoutes);
