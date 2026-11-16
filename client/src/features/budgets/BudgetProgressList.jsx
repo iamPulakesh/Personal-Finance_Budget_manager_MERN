@@ -1,3 +1,5 @@
+// Budgets with spent vs limit, status and a progress bar; editable when handlers are passed.
+
 import { Badge } from "../../components/Badge.jsx";
 import { Button } from "../../components/Button.jsx";
 import { ProgressBar } from "../../components/ProgressBar.jsx";

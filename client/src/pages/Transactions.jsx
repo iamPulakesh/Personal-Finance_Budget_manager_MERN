@@ -1,3 +1,5 @@
+// Transactions page: filtered, paginated list with add, edit and delete.
+
 import { useState } from "react";
 import { AsyncContent } from "../components/AsyncContent.jsx";
 import { Button } from "../components/Button.jsx";

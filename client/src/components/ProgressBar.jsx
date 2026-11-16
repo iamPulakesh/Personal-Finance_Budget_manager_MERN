@@ -1,3 +1,5 @@
+// Accessible progress bar, coloured by budget status.
+
 const MAX_PERCENT = 100;
 
 export function ProgressBar({ percent, status, label }) {

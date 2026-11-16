@@ -1,3 +1,5 @@
+// Sign-up page: name, email and password form.
+
 import { Link } from "react-router-dom";
 import { Button } from "../components/Button.jsx";
 import { Input } from "../components/Input.jsx";

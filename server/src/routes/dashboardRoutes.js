@@ -1,3 +1,5 @@
+// Endpoint for the monthly dashboard.
+
 import { Router } from "express";
 import * as dashboardController from "../controllers/dashboardController.js";
 import { authenticate } from "../middlewares/auth.js";

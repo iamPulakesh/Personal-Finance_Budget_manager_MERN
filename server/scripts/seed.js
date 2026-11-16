@@ -1,3 +1,5 @@
+// Fills the database with a demo account and three months of sample data.
+
 import { connectDb, disconnectDb } from "../src/config/db.js";
 import { env } from "../src/config/env.js";
 import { Budget } from "../src/models/Budget.js";

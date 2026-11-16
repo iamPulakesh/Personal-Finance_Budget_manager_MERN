@@ -1,3 +1,5 @@
+// Form for adding or editing a transaction.
+
 import { Button } from "../../components/Button.jsx";
 import { Input } from "../../components/Input.jsx";
 import { Notice } from "../../components/Notice.jsx";

@@ -1,3 +1,5 @@
+// Logs one line per request: method, URL, status, duration and user.
+
 const SKIPPED_PATHS = new Set(["/api/v1/health"]);
 
 export function requestLogger(req, res, next) {

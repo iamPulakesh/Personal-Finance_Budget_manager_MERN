@@ -1,3 +1,5 @@
+// Mounts every resource router under /api/v1, plus the public health check.
+
 import { Router } from "express";
 import authRoutes from "./authRoutes.js";
 import budgetRoutes from "./budgetRoutes.js";

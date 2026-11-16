@@ -1,3 +1,5 @@
+// Page heading with room for action buttons beside it.
+
 export function PageHero({ title, description, children }) {
   return (
     <section className="hero">

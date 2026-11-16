@@ -1,3 +1,5 @@
+// Turns a YYYY-MM month into the UTC date range used in queries.
+
 // "YYYY-MM" -> [start, end) in UTC, matching how dates are stored
 export function getMonthRange(month) {
   const [year, monthNumber] = month.split("-").map(Number);

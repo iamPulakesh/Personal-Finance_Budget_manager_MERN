@@ -1,3 +1,5 @@
+// Sends every response in the same { success, message, data } shape.
+
 import { HTTP_STATUS } from "../constants/httpStatus.js";
 
 export function sendSuccess(res, data, { statusCode = HTTP_STATUS.OK, message } = {}) {

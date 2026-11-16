@@ -1,3 +1,5 @@
+// Transaction queries, plus the monthly totals used by the dashboard and budgets.
+
 import mongoose from "mongoose";
 import { TRANSACTION_TYPES } from "../constants/transactionTypes.js";
 import { Transaction } from "../models/Transaction.js";

@@ -1,3 +1,5 @@
+// Zod pieces shared by the other validators: ids, months, money and dates.
+
 import { z } from "zod";
 import {
   FUTURE_DATE_TOLERANCE_MS,

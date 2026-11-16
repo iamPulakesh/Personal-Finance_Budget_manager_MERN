@@ -1,3 +1,5 @@
+// Account logic: hashing passwords, creating users, checking logins and issuing tokens.
+
 import bcrypt from "bcrypt";
 import { BCRYPT_SALT_ROUNDS, MONGO_DUPLICATE_KEY_CODE } from "../constants/security.js";
 import { User } from "../models/User.js";

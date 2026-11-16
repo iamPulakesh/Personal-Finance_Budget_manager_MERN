@@ -1,3 +1,5 @@
+// Handles budget requests: list with progress, create or update, and delete.
+
 import * as budgetService from "../services/budgetService.js";
 import { sendSuccess } from "../utils/apiResponse.js";
 

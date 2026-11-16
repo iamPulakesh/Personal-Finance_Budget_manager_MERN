@@ -1,3 +1,5 @@
+// Turns any error into a JSON response; anything unexpected becomes a generic 500.
+
 import { HTTP_STATUS } from "../constants/httpStatus.js";
 import { ApiError } from "../utils/ApiError.js";
 import { sendError } from "../utils/apiResponse.js";

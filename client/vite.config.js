@@ -1,3 +1,5 @@
+// Vite config: React plugin, dev port, and a proxy that sends /api to the local server.
+
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 

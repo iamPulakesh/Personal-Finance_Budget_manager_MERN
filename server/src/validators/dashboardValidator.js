@@ -1,3 +1,5 @@
+// Zod schema for the dashboard's month query.
+
 import { z } from "zod";
 import { monthSchema } from "./common.js";
 

@@ -1,3 +1,5 @@
+// Zod schemas for the budget requests.
+
 import { z } from "zod";
 import { EXPENSE_CATEGORIES } from "../constants/categories.js";
 import { createMoneySchema, idParamsSchema, monthSchema } from "./common.js";

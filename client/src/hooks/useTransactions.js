@@ -1,3 +1,5 @@
+// Everything the transactions page needs: filters, paging, loading and changes.
+
 import { useCallback, useState } from "react";
 import * as transactionsApi from "../api/transactionsApi.js";
 import { TRANSACTIONS_PAGE_SIZE } from "../utils/constants.js";

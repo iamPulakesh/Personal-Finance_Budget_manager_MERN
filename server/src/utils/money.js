@@ -1,3 +1,5 @@
+// Rounds money to 2 decimals and checks amounts don't have more than that.
+
 import { MONEY_DECIMAL_PLACES } from "../constants/validation.js";
 
 const FACTOR = 10 ** MONEY_DECIMAL_PLACES;

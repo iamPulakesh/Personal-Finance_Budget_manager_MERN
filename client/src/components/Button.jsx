@@ -1,3 +1,5 @@
+// The app's button, with primary and secondary styles and a loading state.
+
 export function Button({
   variant = "primary",
   type = "button",

@@ -1,3 +1,5 @@
+// Loads the income and expense category lists from the server.
+
 import { getCategories } from "../api/categoriesApi.js";
 import { useFetch } from "./useFetch.js";
 

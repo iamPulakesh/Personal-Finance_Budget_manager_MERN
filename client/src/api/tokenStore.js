@@ -1,3 +1,5 @@
+// Keeps the login token in memory and localStorage, so it survives a page reload.
+
 import { TOKEN_STORAGE_KEY } from "../utils/constants.js";
 
 // memory for quick reads, localStorage so a reload keeps the session

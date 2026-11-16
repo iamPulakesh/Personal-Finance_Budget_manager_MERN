@@ -1,3 +1,5 @@
+// Loads environment variables and validates them at startup, so a bad config fails fast.
+
 import "dotenv/config";
 import { z } from "zod";
 

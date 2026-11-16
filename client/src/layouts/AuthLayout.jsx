@@ -1,3 +1,5 @@
+// Centered card layout for the login and register pages.
+
 import { Outlet } from "react-router-dom";
 import { Brand } from "../components/Brand.jsx";
 

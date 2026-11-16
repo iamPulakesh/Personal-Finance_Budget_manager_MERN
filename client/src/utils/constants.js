@@ -1,3 +1,5 @@
+// Client constants: transaction types, locale, page size, validation limits and nav links.
+
 export const TRANSACTION_TYPES = Object.freeze({ INCOME: "income", EXPENSE: "expense" });
 
 export const TRANSACTION_TYPE_OPTIONS = Object.freeze([

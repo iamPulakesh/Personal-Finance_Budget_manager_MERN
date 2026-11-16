@@ -1,3 +1,5 @@
+// API calls for listing, saving and deleting budgets.
+
 import api from "./client.js";
 
 export const listBudgets = (month) => api.get("/budgets", { params: { month } });

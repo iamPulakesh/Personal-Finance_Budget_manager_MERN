@@ -1,3 +1,5 @@
+// Handles transaction requests: create, list, update and delete.
+
 import { HTTP_STATUS } from "../constants/httpStatus.js";
 import * as transactionService from "../services/transactionService.js";
 import { sendSuccess } from "../utils/apiResponse.js";

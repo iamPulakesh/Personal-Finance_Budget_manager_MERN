@@ -1,3 +1,5 @@
+// Form validation on the client, mirroring the server's rules.
+
 import { VALIDATION } from "./constants.js";
 import { getToday } from "./dates.js";
 

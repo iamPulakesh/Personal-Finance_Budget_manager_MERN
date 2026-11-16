@@ -1,3 +1,5 @@
+// Sends the dashboard summary for the requested month.
+
 import * as dashboardService from "../services/dashboardService.js";
 import { sendSuccess } from "../utils/apiResponse.js";
 

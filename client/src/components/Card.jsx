@@ -1,3 +1,5 @@
+// A panel with a title, used on the dashboard.
+
 export function Card({ title, children }) {
   return (
     <section className="panel">

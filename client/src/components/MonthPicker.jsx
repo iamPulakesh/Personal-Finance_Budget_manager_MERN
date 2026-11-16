@@ -1,3 +1,5 @@
+// Previous / next month switcher.
+
 import { formatMonth, shiftMonth } from "../utils/dates.js";
 import { Button } from "./Button.jsx";
 

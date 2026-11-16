@@ -1,3 +1,5 @@
+// Table of transactions with edit and delete buttons.
+
 import { Badge } from "../../components/Badge.jsx";
 import { Button } from "../../components/Button.jsx";
 import { TRANSACTION_TYPES } from "../../utils/constants.js";

@@ -1,3 +1,5 @@
+// Form state, validation and submit handling shared by every form.
+
 import { useState } from "react";
 import { getErrorMessage } from "../utils/format.js";
 

@@ -1,3 +1,5 @@
+// Budget logic: create or update, delete, and work out how much of each budget is used.
+
 import {
   BUDGET_EXCEEDED_PERCENT,
   BUDGET_STATUS,

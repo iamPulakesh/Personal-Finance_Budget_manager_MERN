@@ -1,3 +1,5 @@
+// Budgets page: view, set, edit and delete monthly limits.
+
 import { useCallback, useState } from "react";
 import { deleteBudget, listBudgets, saveBudget } from "../api/budgetsApi.js";
 import { AsyncContent } from "../components/AsyncContent.jsx";

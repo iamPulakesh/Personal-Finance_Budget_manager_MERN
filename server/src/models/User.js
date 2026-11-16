@@ -1,3 +1,5 @@
+// Mongoose model for a user account.
+
 import mongoose from "mongoose";
 import { NAME_MAX_LENGTH } from "../constants/validation.js";
 import { baseSchemaOptions } from "./schemaOptions.js";

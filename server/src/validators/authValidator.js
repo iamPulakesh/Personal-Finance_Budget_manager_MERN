@@ -1,3 +1,5 @@
+// Zod schemas for the register and login request bodies.
+
 import { z } from "zod";
 import {
   NAME_MAX_LENGTH,

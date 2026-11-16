@@ -1,3 +1,5 @@
+// Readable names for the HTTP status codes the API sends.
+
 export const HTTP_STATUS = Object.freeze({
   OK: 200,
   CREATED: 201,

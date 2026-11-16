@@ -1,3 +1,5 @@
+// Formatting helpers for currency, select options and API error messages.
+
 import { CURRENCY, LOCALE } from "./constants.js";
 
 const currencyFormatter = new Intl.NumberFormat(LOCALE, { style: "currency", currency: CURRENCY });

@@ -1,3 +1,5 @@
+// Error class with an HTTP status, so services can throw errors the API knows how to send.
+
 import { HTTP_STATUS } from "../constants/httpStatus.js";
 
 export class ApiError extends Error {

@@ -1,3 +1,5 @@
+// ESLint setup for the server code.
+
 import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
 import globals from "globals";

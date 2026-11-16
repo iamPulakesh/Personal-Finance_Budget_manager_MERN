@@ -1,3 +1,5 @@
+// Modal window built on the native <dialog> element.
+
 import { useEffect, useRef } from "react";
 
 // mounted = open; <dialog> handles focus and Escape

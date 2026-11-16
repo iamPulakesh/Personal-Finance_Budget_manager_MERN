@@ -1,3 +1,5 @@
+// Builds the Express app: global middleware, the /api/v1 routes, then 404 and error handling.
+
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
