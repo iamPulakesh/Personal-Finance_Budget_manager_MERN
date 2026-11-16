@@ -1,3 +1,5 @@
+// The income, expenses and net balance cards on the dashboard.
+
 import { formatCurrency } from "../../utils/format.js";
 
 export function SummaryCards({ totals }) {

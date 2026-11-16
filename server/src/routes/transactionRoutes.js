@@ -1,3 +1,5 @@
+// Transaction endpoints; all of them require login.
+
 import { Router } from "express";
 import * as transactionController from "../controllers/transactionController.js";
 import { authenticate } from "../middlewares/auth.js";

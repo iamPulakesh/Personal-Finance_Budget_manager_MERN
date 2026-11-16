@@ -1,3 +1,5 @@
+// Success or error banner that can be dismissed.
+
 export function Notice({ type = "error", message, onDismiss }) {
   if (!message) return null;
 

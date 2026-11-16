@@ -1,3 +1,5 @@
+// Endpoint that serves the category lists.
+
 import { Router } from "express";
 import * as categoryController from "../controllers/categoryController.js";
 import { authenticate } from "../middlewares/auth.js";

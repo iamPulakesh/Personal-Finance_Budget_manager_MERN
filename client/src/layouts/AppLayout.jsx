@@ -1,3 +1,5 @@
+// Layout for logged-in pages: navbar on top, page content below.
+
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { Brand } from "../components/Brand.jsx";
 import { Button } from "../components/Button.jsx";

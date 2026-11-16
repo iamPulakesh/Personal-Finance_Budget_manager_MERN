@@ -1,3 +1,5 @@
+// Auth endpoints: register and login (both rate limited) and the current user's profile.
+
 import { Router } from "express";
 import * as authController from "../controllers/authController.js";
 import { authenticate } from "../middlewares/auth.js";

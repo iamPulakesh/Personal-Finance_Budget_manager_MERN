@@ -1,3 +1,5 @@
+// A success or error message that hides itself after a few seconds.
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NOTICE_DURATION_MS } from "../utils/constants.js";
 

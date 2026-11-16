@@ -1,3 +1,5 @@
+// Handles register, login and profile requests by calling the auth service.
+
 import { HTTP_STATUS } from "../constants/httpStatus.js";
 import * as authService from "../services/authService.js";
 import { sendSuccess } from "../utils/apiResponse.js";

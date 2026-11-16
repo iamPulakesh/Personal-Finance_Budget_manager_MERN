@@ -1,3 +1,5 @@
+// The two kinds of transaction: income and expense.
+
 export const TRANSACTION_TYPES = Object.freeze({
   INCOME: "income",
   EXPENSE: "expense",

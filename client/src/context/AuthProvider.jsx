@@ -1,3 +1,5 @@
+// Owns the login state: restores the session on load and provides login, register and logout.
+
 import { useEffect, useState } from "react";
 import * as authApi from "../api/authApi.js";
 import { setUnauthorizedHandler } from "../api/client.js";

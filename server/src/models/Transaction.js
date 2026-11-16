@@ -1,3 +1,5 @@
+// Mongoose model for a single income or expense entry.
+
 import mongoose from "mongoose";
 import { ALL_CATEGORIES } from "../constants/categories.js";
 import { TRANSACTION_TYPE_VALUES } from "../constants/transactionTypes.js";

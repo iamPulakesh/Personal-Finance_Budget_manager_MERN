@@ -1,3 +1,5 @@
+// Generic data loading with loading, error and reload states.
+
 import { useCallback, useEffect, useState } from "react";
 import { getErrorMessage } from "../utils/format.js";
 

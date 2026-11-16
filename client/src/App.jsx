@@ -1,3 +1,5 @@
+// The route table: guest pages, logged-in pages, and a fallback redirect.
+
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "./layouts/AppLayout.jsx";
 import { AuthLayout } from "./layouts/AuthLayout.jsx";

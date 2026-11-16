@@ -1,3 +1,5 @@
+// Date helpers: today's date, month math and display formatting.
+
 import { LOCALE } from "./constants.js";
 
 const DATE_LENGTH = "YYYY-MM-DD".length;

@@ -1,3 +1,5 @@
+// connects to MongoDB first, then starts the HTTP server.
+
 import app from "./app.js";
 import { connectDb } from "./config/db.js";
 import { env } from "./config/env.js";

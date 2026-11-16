@@ -1,3 +1,5 @@
+// The fixed income and expense categories, defined once for the whole app.
+
 import { TRANSACTION_TYPES } from "./transactionTypes.js";
 
 export const EXPENSE_CATEGORIES = Object.freeze([

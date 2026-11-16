@@ -1,3 +1,5 @@
+// Mongoose model for a monthly spending limit on one expense category.
+
 import mongoose from "mongoose";
 import { EXPENSE_CATEGORIES } from "../constants/categories.js";
 import { MIN_AMOUNT, MONTH_PATTERN } from "../constants/validation.js";

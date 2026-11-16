@@ -1,3 +1,5 @@
+// Shared axios instance: adds the token, unwraps responses and logs out on an expired session.
+
 import axios from "axios";
 import { tokenStore } from "./tokenStore.js";
 

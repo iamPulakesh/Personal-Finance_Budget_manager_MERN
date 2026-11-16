@@ -1,3 +1,5 @@
+// Checks a request against a Zod schema and puts the cleaned data on req.validated.
+
 import { ApiError } from "../utils/ApiError.js";
 
 const toFieldErrors = (issues) =>

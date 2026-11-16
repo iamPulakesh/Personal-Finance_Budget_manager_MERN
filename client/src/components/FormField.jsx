@@ -1,3 +1,5 @@
+// Wraps a form control with its label and error message.
+
 export function FormField({ id, label, error, children }) {
   return (
     <div className="field">

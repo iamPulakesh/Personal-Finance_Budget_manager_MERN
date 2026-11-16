@@ -1,3 +1,5 @@
+// Builds the dashboard: monthly totals, spending by category and budget progress.
+
 import { roundMoney } from "../utils/money.js";
 import { listBudgetsWithProgress } from "./budgetService.js";
 import { getExpenseTotalsByCategory, getTotalsByType } from "./transactionService.js";

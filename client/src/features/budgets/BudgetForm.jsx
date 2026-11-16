@@ -1,3 +1,5 @@
+// Form for setting a new budget or changing an existing budget's limit.
+
 import { Button } from "../../components/Button.jsx";
 import { Input } from "../../components/Input.jsx";
 import { Notice } from "../../components/Notice.jsx";

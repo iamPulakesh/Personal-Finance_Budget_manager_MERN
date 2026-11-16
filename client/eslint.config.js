@@ -1,3 +1,5 @@
+// ESLint setup for the React code.
+
 import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
 import react from "eslint-plugin-react";

@@ -1,3 +1,5 @@
+// Type, category and month filters for the transaction list.
+
 import { Button } from "../../components/Button.jsx";
 import { Input } from "../../components/Input.jsx";
 import { Select } from "../../components/Select.jsx";

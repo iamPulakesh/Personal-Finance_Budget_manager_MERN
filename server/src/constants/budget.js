@@ -1,3 +1,5 @@
+// Budget status names and the percentages at which a budget becomes a warning or exceeded.
+
 export const BUDGET_STATUS = Object.freeze({
   OK: "ok",
   WARNING: "warning",

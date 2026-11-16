@@ -1,3 +1,5 @@
+// Zod schemas for creating, updating, deleting and listing transactions.
+
 import { z } from "zod";
 import { ALL_CATEGORIES, CATEGORIES_BY_TYPE } from "../constants/categories.js";
 import { DEFAULT_PAGE, DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "../constants/pagination.js";

@@ -1,3 +1,5 @@
+// Dashboard page: the month's totals, spending chart and budget progress.
+
 import { useCallback, useState } from "react";
 import { getDashboard } from "../api/dashboardApi.js";
 import { AsyncContent } from "../components/AsyncContent.jsx";

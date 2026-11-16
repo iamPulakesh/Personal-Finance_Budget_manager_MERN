@@ -1,3 +1,5 @@
+// Text input with a label and error message.
+
 import { useId } from "react";
 import { FormField } from "./FormField.jsx";
 

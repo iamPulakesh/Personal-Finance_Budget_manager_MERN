@@ -1,3 +1,5 @@
+// Budget endpoints; all of them require login.
+
 import { Router } from "express";
 import * as budgetController from "../controllers/budgetController.js";
 import { authenticate } from "../middlewares/auth.js";

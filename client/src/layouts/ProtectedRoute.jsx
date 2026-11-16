@@ -1,3 +1,5 @@
+// Lets only logged-in users through; everyone else goes to the login page.
+
 import { Navigate, Outlet } from "react-router-dom";
 import { Spinner } from "../components/Spinner.jsx";
 import { useAuth } from "../hooks/useAuth.js";

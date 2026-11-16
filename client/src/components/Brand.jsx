@@ -1,3 +1,5 @@
+// The app's logo and name.
+
 export function Brand() {
   return (
     <span className="brand">

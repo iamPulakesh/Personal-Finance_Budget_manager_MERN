@@ -1,4 +1,4 @@
-// timestamps, no __v, and _id is returned as id
+// Options every schema shares: timestamps, no __v, and id instead of _id in JSON.
 export const baseSchemaOptions = Object.freeze({
   timestamps: true,
   versionKey: false,

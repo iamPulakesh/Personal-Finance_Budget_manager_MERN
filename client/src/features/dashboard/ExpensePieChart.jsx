@@ -1,3 +1,5 @@
+// Donut chart of the month's spending by category.
+
 import { Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { CHART_COLORS } from "../../utils/constants.js";
 import { formatCurrency } from "../../utils/format.js";

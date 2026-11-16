@@ -1,3 +1,5 @@
+// Limits and patterns used when validating user input.
+
 export const NAME_MAX_LENGTH = 50;
 export const PASSWORD_MIN_LENGTH = 8;
 // bcrypt ignores everything after 72 bytes

@@ -1,3 +1,5 @@
+// Creates and verifies the JWTs used for login sessions.
+
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
 

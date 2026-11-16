@@ -1,3 +1,5 @@
+// API calls for the transaction list and for adding, editing and deleting.
+
 import api from "./client.js";
 
 export const listTransactions = (params) => api.get("/transactions", { params });
