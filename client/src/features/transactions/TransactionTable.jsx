@@ -50,7 +50,7 @@ export function TransactionTable({ transactions, onEdit, onDelete, deletingId })
                   Edit
                 </Button>
                 <Button
-                  variant="danger"
+                  variant="secondary"
                   isLoading={deletingId === transaction.id}
                   onClick={() => onDelete(transaction)}
                 >
