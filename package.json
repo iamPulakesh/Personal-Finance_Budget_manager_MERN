@@ -2,6 +2,7 @@
   "name": "personal-finance-budget-manager",
   "private": true,
   "description": "Personal Finance & Budget Manager",
+  "packageManager": "pnpm@12.16.1",
   "scripts": {
     "dev": "pnpm -r --parallel run dev",
     "build": "pnpm --filter client run build",
