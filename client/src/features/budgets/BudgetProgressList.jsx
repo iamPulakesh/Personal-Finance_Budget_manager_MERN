@@ -49,7 +49,7 @@ export function BudgetProgressList({ budgets, onEdit, onDelete, deletingId }) {
                   )}
                   {onDelete && (
                     <Button
-                      variant="danger"
+                      variant="secondary"
                       isLoading={deletingId === budget.id}
                       onClick={() => onDelete(budget)}
                     >
