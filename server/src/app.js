@@ -8,6 +8,9 @@ import routes from "./routes/index.js";
 
 const app = express();
 
+// one proxy hop (Render) in front of the app: use the real client IP for rate limiting
+app.set("trust proxy", 1);
+
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_ORIGIN }));
 app.use(express.json());
