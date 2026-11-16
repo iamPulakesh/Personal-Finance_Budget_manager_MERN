@@ -5,4 +5,3 @@ packages:
 allowBuilds:
   "@parcel/watcher": false
   bcrypt: true
-  mongodb-memory-server: false

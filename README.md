@@ -53,7 +53,6 @@ place (`middlewares/errorHandler.js`).
 ├── README.md
 ├── server/
 │   ├── scripts/seed.js           # sample data
-│   ├── tests/                   
 │   └── src/
 │       ├── config/               # env validation, db connection
 │       ├── constants/            # categories, types, limits, status codes
