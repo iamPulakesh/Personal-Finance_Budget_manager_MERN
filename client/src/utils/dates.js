@@ -1,4 +1,4 @@
-// Date helpers: today's date, month math and display formatting.
+// Date helpers: today's date, month math and date formatting.
 
 import { LOCALE } from "./constants.js";
 
@@ -18,15 +18,6 @@ export function shiftMonth(month, delta) {
   const [year, monthNumber] = month.split("-").map(Number);
   const shifted = new Date(Date.UTC(year, monthNumber - 1 + delta, 1));
   return `${shifted.getUTCFullYear()}-${pad(shifted.getUTCMonth() + 1)}`;
-}
-
-export function formatMonth(month) {
-  const [year, monthNumber] = month.split("-").map(Number);
-  return new Date(Date.UTC(year, monthNumber - 1, 1)).toLocaleDateString(LOCALE, {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
 }
 
 // stored at UTC midnight, so format in UTC to avoid showing the wrong day

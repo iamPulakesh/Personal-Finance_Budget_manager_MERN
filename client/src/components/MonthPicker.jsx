@@ -1,9 +1,23 @@
-// Previous / next month switcher.
+// Month switcher: pick any month and year from the calendar, or step with the arrows.
 
-import { formatMonth, shiftMonth } from "../utils/dates.js";
+import { shiftMonth } from "../utils/dates.js";
 import { Button } from "./Button.jsx";
 
+// open the calendar on any click, not only on the small icon (Chrome / Edge)
+function openPicker(event) {
+  try {
+    event.currentTarget.showPicker?.();
+  } catch {
+    // some browsers refuse; the input still works by typing or via its icon
+  }
+}
+
 export function MonthPicker({ value, onChange }) {
+  // the input can be cleared with Delete/Backspace; a month is always needed here
+  const handlePick = (event) => {
+    if (event.target.value) onChange(event.target.value);
+  };
+
   return (
     <div className="month-picker">
       <Button
@@ -13,9 +27,14 @@ export function MonthPicker({ value, onChange }) {
       >
         ‹
       </Button>
-      <span className="month-picker__label" aria-live="polite">
-        {formatMonth(value)}
-      </span>
+      <input
+        type="month"
+        className="month-picker__input"
+        aria-label="Month"
+        value={value}
+        onChange={handlePick}
+        onClick={openPicker}
+      />
       <Button
         variant="secondary"
         aria-label="Next month"

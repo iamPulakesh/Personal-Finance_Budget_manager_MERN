@@ -518,10 +518,19 @@ button {
   gap: var(--space-2);
 }
 
-.month-picker__label {
-  min-width: 8.5rem;
+.month-picker__input {
+  height: 2.25rem;
+  padding: 0 0.6rem;
   font-weight: 500;
-  text-align: center;
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.month-picker__input:hover {
+  background: var(--color-raised);
 }
 
 /* ---------- Budgets ---------- */
