@@ -8,7 +8,7 @@ import {
   PASSWORD_MIN_LENGTH,
 } from "../constants/validation.js";
 
-const NAME_PATTERN_MESSAGE = "Name can only contain letters, spaces, apostrophes, hyphens and dots";
+const NAME_PATTERN_MESSAGE = "Name can only contain letters and spaces";
 
 const emailSchema = z
   .string({ error: "Email is required" })

@@ -19,8 +19,8 @@ export const TOKEN_STORAGE_KEY = "pfm_token";
 // keep in sync with server/src/constants/validation.js
 export const VALIDATION = Object.freeze({
   NAME_MAX_LENGTH: 50,
-  // starts with a letter; then letters (any language), spaces, ' - and .
-  NAME_PATTERN: /^\p{L}[\p{L}\p{M} .'-]*$/u,
+  // letters (any language) and spaces only, starting with a letter
+  NAME_PATTERN: /^\p{L}[\p{L}\p{M} ]*$/u,
   PASSWORD_MIN_LENGTH: 8,
   PASSWORD_MAX_LENGTH: 72,
   DESCRIPTION_MAX_LENGTH: 200,
