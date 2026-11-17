@@ -1,4 +1,4 @@
-// Logs one line per request: method, URL, status, duration and user.
+// Logs one line per request: method, URL, status and duration.
 
 const SKIPPED_PATHS = new Set(["/api/v1/health"]);
 
@@ -10,10 +10,7 @@ export function requestLogger(req, res, next) {
 
   res.on("finish", () => {
     const durationMs = Number(process.hrtime.bigint() - startedAt) / 1e6;
-    const user = req.user ? ` user=${req.user.id}` : "";
-    console.info(
-      `${req.method} ${req.originalUrl} ${res.statusCode} ${durationMs.toFixed(0)}ms${user}`,
-    );
+    console.info(`${req.method} ${req.originalUrl} ${res.statusCode} ${durationMs.toFixed(0)}ms`);
   });
 
   next();
