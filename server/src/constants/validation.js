@@ -1,6 +1,8 @@
 // Limits and patterns used when validating user input.
 
 export const NAME_MAX_LENGTH = 50;
+// starts with a letter; then letters (any language), spaces, ' - and . (O'Brien, Mary-Jane, J. R.)
+export const NAME_PATTERN = /^\p{L}[\p{L}\p{M} .'-]*$/u;
 export const PASSWORD_MIN_LENGTH = 8;
 // bcrypt ignores everything after 72 bytes
 export const PASSWORD_MAX_LENGTH = 72;

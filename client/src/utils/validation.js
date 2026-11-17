@@ -37,9 +37,12 @@ export function validateRegister({ name, email, password }) {
   }
 
   let nameError;
-  if (!name.trim()) nameError = "Name is required";
-  else if (name.trim().length > VALIDATION.NAME_MAX_LENGTH) {
+  const trimmedName = name.trim();
+  if (!trimmedName) nameError = "Name is required";
+  else if (trimmedName.length > VALIDATION.NAME_MAX_LENGTH) {
     nameError = `Name must be at most ${VALIDATION.NAME_MAX_LENGTH} characters`;
+  } else if (!VALIDATION.NAME_PATTERN.test(trimmedName)) {
+    nameError = "Name can only contain letters, spaces, apostrophes, hyphens and dots";
   }
 
   return withoutEmpty({
