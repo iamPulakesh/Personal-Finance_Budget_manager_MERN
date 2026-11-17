@@ -1,4 +1,4 @@
-// Transactions page: filtered, paginated list with add, edit and delete.
+// Transactions page: category chart plus a filtered, paginated list with add, edit and delete.
 
 import { useState } from "react";
 import { AsyncContent } from "../components/AsyncContent.jsx";
@@ -7,6 +7,7 @@ import { EmptyState } from "../components/EmptyState.jsx";
 import { Modal } from "../components/Modal.jsx";
 import { Notice } from "../components/Notice.jsx";
 import { PageHero } from "../components/PageHero.jsx";
+import { CategorySummary } from "../features/transactions/CategorySummary.jsx";
 import { TransactionFilters } from "../features/transactions/TransactionFilters.jsx";
 import { TransactionForm } from "../features/transactions/TransactionForm.jsx";
 import { TransactionTable } from "../features/transactions/TransactionTable.jsx";
@@ -21,6 +22,7 @@ export default function Transactions() {
   const {
     transactions,
     pagination,
+    summary,
     hasData,
     loading,
     error,
@@ -76,46 +78,51 @@ export default function Transactions() {
         onReset={resetFilters}
       />
 
-      <AsyncContent hasData={hasData} loading={loading} error={error} onRetry={reload}>
-        {transactions.length > 0 ? (
-          <>
-            <TransactionTable
-              transactions={transactions}
-              onEdit={(transaction) => setEditor({ transaction })}
-              onDelete={handleDelete}
-              deletingId={deletingId}
-            />
-            <div className="pagination">
-              <Button
-                variant="secondary"
-                disabled={pagination.page <= 1}
-                onClick={() => setPage(pagination.page - 1)}
-              >
-                Previous
-              </Button>
-              <span>
-                Page {pagination.page} of {pagination.totalPages}
-              </span>
-              <Button
-                variant="secondary"
-                disabled={pagination.page >= pagination.totalPages}
-                onClick={() => setPage(pagination.page + 1)}
-              >
-                Next
-              </Button>
-            </div>
-          </>
-        ) : (
-          <EmptyState
-            title={hasActiveFilters ? "No matching transactions" : "No transactions yet"}
-            message={
-              hasActiveFilters
-                ? "Try changing or clearing the filters."
-                : "Add your first income or expense to get started."
-            }
-          />
-        )}
-      </AsyncContent>
+      <div className="transactions-layout">
+        <CategorySummary summary={summary} />
+        <div className="transactions-layout__list">
+          <AsyncContent hasData={hasData} loading={loading} error={error} onRetry={reload}>
+            {transactions.length > 0 ? (
+              <>
+                <TransactionTable
+                  transactions={transactions}
+                  onEdit={(transaction) => setEditor({ transaction })}
+                  onDelete={handleDelete}
+                  deletingId={deletingId}
+                />
+                <div className="pagination">
+                  <Button
+                    variant="secondary"
+                    disabled={pagination.page <= 1}
+                    onClick={() => setPage(pagination.page - 1)}
+                  >
+                    Previous
+                  </Button>
+                  <span>
+                    Page {pagination.page} of {pagination.totalPages}
+                  </span>
+                  <Button
+                    variant="secondary"
+                    disabled={pagination.page >= pagination.totalPages}
+                    onClick={() => setPage(pagination.page + 1)}
+                  >
+                    Next
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <EmptyState
+                title={hasActiveFilters ? "No matching transactions" : "No transactions yet"}
+                message={
+                  hasActiveFilters
+                    ? "Try changing or clearing the filters."
+                    : "Add your first income or expense to get started."
+                }
+              />
+            )}
+          </AsyncContent>
+        </div>
+      </div>
 
       {editor && (
         <Modal

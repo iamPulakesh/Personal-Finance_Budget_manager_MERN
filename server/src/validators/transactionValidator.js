@@ -1,4 +1,4 @@
-// Zod schemas for creating, updating, deleting and listing transactions.
+// Zod schemas for creating, updating, deleting, listing and summarising transactions.
 
 import { z } from "zod";
 import { ALL_CATEGORIES, CATEGORIES_BY_TYPE } from "../constants/categories.js";
@@ -7,7 +7,10 @@ import { TRANSACTION_TYPE_VALUES } from "../constants/transactionTypes.js";
 import { DESCRIPTION_MAX_LENGTH } from "../constants/validation.js";
 import {
   createMoneySchema,
+  DATE_RANGE_ORDER_ERROR,
+  filterDateSchema,
   idParamsSchema,
+  isDateRangeInOrder,
   monthSchema,
   pastOrPresentDateSchema,
 } from "./common.js";
@@ -41,12 +44,26 @@ export const updateTransactionSchema = z.object({
 
 export const deleteTransactionSchema = z.object({ params: idParamsSchema });
 
+// the filters shared by the list and the category summary
+const filterFields = {
+  type: z.enum(TRANSACTION_TYPE_VALUES).optional(),
+  category: z.enum(ALL_CATEGORIES).optional(),
+  month: monthSchema.optional(),
+  // date range, both ends included; either end can be left open
+  from: filterDateSchema,
+  to: filterDateSchema,
+};
+
 export const listTransactionsSchema = z.object({
-  query: z.object({
-    type: z.enum(TRANSACTION_TYPE_VALUES).optional(),
-    category: z.enum(ALL_CATEGORIES).optional(),
-    month: monthSchema.optional(),
-    page: z.coerce.number().int().min(1).default(DEFAULT_PAGE),
-    limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
-  }),
+  query: z
+    .object({
+      ...filterFields,
+      page: z.coerce.number().int().min(1).default(DEFAULT_PAGE),
+      limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+    })
+    .refine(isDateRangeInOrder, DATE_RANGE_ORDER_ERROR),
+});
+
+export const transactionSummarySchema = z.object({
+  query: z.object(filterFields).refine(isDateRangeInOrder, DATE_RANGE_ORDER_ERROR),
 });

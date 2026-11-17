@@ -1,4 +1,4 @@
-// Handles transaction requests: create, list, update and delete.
+// Handles transaction requests: create, list, category summary, update and delete.
 
 import { HTTP_STATUS } from "../constants/httpStatus.js";
 import * as transactionService from "../services/transactionService.js";
@@ -15,6 +15,11 @@ export async function create(req, res) {
 
 export async function list(req, res) {
   const result = await transactionService.listTransactions(req.user.id, req.validated.query);
+  sendSuccess(res, result);
+}
+
+export async function summary(req, res) {
+  const result = await transactionService.getCategorySummary(req.user.id, req.validated.query);
   sendSuccess(res, result);
 }
 

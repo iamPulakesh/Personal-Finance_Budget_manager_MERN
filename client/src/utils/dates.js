@@ -30,4 +30,13 @@ export function formatDate(isoDate) {
   });
 }
 
+// set one end of a { from, to } range; if the other end would be on the wrong side, it moves too
+export function withRangeStart({ to }, from) {
+  return { from, to: from && to && to < from ? from : to };
+}
+
+export function withRangeEnd({ from }, to) {
+  return { from: to && from && from > to ? to : from, to };
+}
+
 export const toDateInputValue = (isoDate) => isoDate.slice(0, DATE_LENGTH);

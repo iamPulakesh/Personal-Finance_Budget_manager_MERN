@@ -8,6 +8,7 @@ import {
   createTransactionSchema,
   deleteTransactionSchema,
   listTransactionsSchema,
+  transactionSummarySchema,
   updateTransactionSchema,
 } from "../validators/transactionValidator.js";
 
@@ -16,6 +17,7 @@ const router = Router();
 router.use(authenticate);
 
 router.get("/", validate(listTransactionsSchema), transactionController.list);
+router.get("/summary", validate(transactionSummarySchema), transactionController.summary);
 router.post("/", validate(createTransactionSchema), transactionController.create);
 router.put("/:id", validate(updateTransactionSchema), transactionController.update);
 router.delete("/:id", validate(deleteTransactionSchema), transactionController.remove);

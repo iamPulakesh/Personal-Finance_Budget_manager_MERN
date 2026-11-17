@@ -31,3 +31,16 @@ export const pastOrPresentDateSchema = z
   .refine((date) => date.getTime() <= Date.now() + FUTURE_DATE_TOLERANCE_MS, {
     error: "Date cannot be in the future",
   });
+
+// optional YYYY-MM-DD used as one end of a date-range filter
+export const filterDateSchema = z.iso
+  .date({ error: "Date must be in YYYY-MM-DD format" })
+  .optional();
+
+// for .refine(): YYYY-MM-DD strings sort like dates, so a plain comparison works
+export const isDateRangeInOrder = ({ from, to }) => !from || !to || from <= to;
+
+export const DATE_RANGE_ORDER_ERROR = {
+  path: ["to"],
+  error: "The 'To' date can't be before the 'From' date",
+};
