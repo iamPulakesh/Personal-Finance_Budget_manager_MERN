@@ -60,6 +60,9 @@
 /* hide the page scrollbar; scrolling still works */
 html {
   scrollbar-width: none;
+  /* stop phones from enlarging text when turned sideways */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 html::-webkit-scrollbar {
@@ -73,6 +76,7 @@ body {
   line-height: 1.5;
   color: var(--color-text);
   background: var(--color-bg);
+  -webkit-tap-highlight-color: transparent;
 }
 
 h1,
@@ -224,6 +228,15 @@ button {
   background: var(--color-bg);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
+}
+
+/* date boxes have a built-in minimum width that can push past a narrow column */
+.field input {
+  min-width: 0;
+}
+
+.field input::-webkit-date-and-time-value {
+  text-align: left;
 }
 
 .field input:disabled,
@@ -695,6 +708,10 @@ button {
   color: var(--color-muted);
 }
 
+.table__date {
+  white-space: nowrap;
+}
+
 .table .table__amount {
   text-align: right;
   white-space: nowrap;
@@ -810,11 +827,30 @@ button {
 }
 
 /* ---------- Mobile ---------- */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
 @media (max-width: 40rem) {
+  /* bigger tap targets */
+  .btn {
+    min-height: 2.5rem;
+  }
+
+  /* navbar: logo and user on top, the page links as a full-width tab row below */
   .navbar__inner {
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
-    padding-top: var(--space-3);
+    gap: 0 var(--space-4);
+  }
+
+  .navbar__brand {
+    min-height: 3.25rem;
+  }
+
+  .navbar__greeting {
+    display: none;
   }
 
   .navbar__user {
@@ -823,19 +859,63 @@ button {
 
   .navbar__links {
     order: 3;
-    flex-basis: 100%;
-    min-height: 2.5rem;
+    flex-basis: calc(100% + 2 * var(--gutter));
+    gap: 0;
+    margin-inline: calc(-1 * var(--gutter));
+    border-top: 1px solid var(--color-border);
   }
 
+  .navbar__links a {
+    flex: 1;
+    justify-content: center;
+    min-height: 2.75rem;
+  }
+
+  /* page heading: actions stretch to a full-width row under the title */
   .hero {
-    padding-top: var(--space-6);
+    gap: var(--space-4);
+    padding: var(--space-6) var(--gutter) var(--space-5);
   }
 
+  .hero h1 {
+    font-size: 2.125rem;
+  }
+
+  .hero__actions {
+    width: 100%;
+  }
+
+  .hero__actions > * {
+    flex: 1 1 auto;
+  }
+
+  .hero__actions .btn,
+  .month-picker__input {
+    min-height: 2.75rem;
+  }
+
+  .month-picker .btn {
+    flex: none;
+    width: 2.75rem;
+  }
+
+  .month-picker__input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* dashboard totals: one compact row each, label left and amount right */
   .stats,
-  .split,
-  .filters,
-  .form__row {
-    grid-template-columns: 1fr;
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat {
+    flex-direction: row-reverse;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
   }
 
   .stat + .stat {
@@ -844,7 +924,15 @@ button {
   }
 
   .stat__value {
-    font-size: 2rem;
+    font-size: 1.5rem;
+  }
+
+  .panel {
+    padding-block: var(--space-5);
+  }
+
+  .panel__title {
+    margin-bottom: var(--space-4);
   }
 
   .split > .panel + .panel {
@@ -852,10 +940,26 @@ button {
     border-left: none;
   }
 
+  /* filters: two per row instead of one long column */
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .filters .btn {
+    height: 2.5rem;
+  }
+
+  .form__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* transaction table becomes a list of cards:
+     description   amount
+     category        date
+     type    edit  delete */
   .table,
-  .table tbody,
-  .table tr,
-  .table td {
+  .table tbody {
     display: block;
   }
 
@@ -868,27 +972,96 @@ button {
   }
 
   .table tr {
-    padding: var(--space-3) var(--gutter);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "name amount"
+      "category date"
+      "type actions";
+    gap: var(--space-1) var(--space-4);
+    align-items: center;
+    padding: var(--space-4) var(--gutter);
     border-bottom: 1px solid var(--color-border);
   }
 
   .table td,
   .table td:first-child,
   .table td:last-child {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding: var(--space-1) 0;
+    width: auto;
+    padding: 0;
     border: none;
   }
 
-  .table td[data-label]::before {
-    content: attr(data-label);
-    color: var(--color-muted);
+  .table .table__name {
+    grid-area: name;
+    overflow-wrap: anywhere;
   }
 
-  .table td.table__actions {
-    justify-content: flex-end;
+  .table .table__amount {
+    grid-area: amount;
+    font-weight: 500;
+  }
+
+  .table .table__category {
+    grid-area: category;
+    font-size: var(--text-sm);
+  }
+
+  .table .table__date {
+    grid-area: date;
+    font-size: var(--text-sm);
+    text-align: right;
+  }
+
+  .table .table__type {
+    grid-area: type;
+  }
+
+  .table .table__actions {
+    grid-area: actions;
+    width: auto;
     padding-top: var(--space-2);
+  }
+
+  .table .btn {
+    min-height: 2.25rem;
+    padding-inline: 0.85rem;
+  }
+
+  .pagination {
+    gap: var(--space-3);
+  }
+
+  /* modals slide up from the bottom like a sheet */
+  .modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-bottom: none;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .modal[open] {
+    animation: sheet-up 0.2s ease-out;
+  }
+
+  .modal__content {
+    padding: var(--space-5) var(--gutter) calc(var(--space-5) + env(safe-area-inset-bottom));
+  }
+
+  .form__actions .btn {
+    flex: 1;
+    min-height: 2.75rem;
+  }
+
+  .auth__card {
+    padding: var(--space-5);
+  }
+}
+
+@media (max-width: 40rem) and (prefers-reduced-motion: reduce) {
+  .modal[open] {
+    animation: none;
   }
 }

@@ -25,7 +25,8 @@ export function AppLayout() {
           </nav>
           <div className="navbar__user">
             <span>
-              Welcome, <strong>{user.name.split(" ")[0]}</strong>
+              <span className="navbar__greeting">Welcome, </span>
+              <strong>{user.name.split(" ")[0]}</strong>
             </span>
             <Button variant="secondary" onClick={logout}>
               Log out

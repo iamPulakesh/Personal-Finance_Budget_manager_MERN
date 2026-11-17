@@ -34,13 +34,13 @@ export function TransactionTable({ transactions, onEdit, onDelete, deletingId })
               <td data-label="Description" className="table__name">
                 {transaction.description || "-"}
               </td>
-              <td data-label="Category" className="table__muted">
+              <td data-label="Category" className="table__category table__muted">
                 {transaction.category}
               </td>
-              <td data-label="Type">
+              <td data-label="Type" className="table__type">
                 <Badge tone={TYPE_TONE[transaction.type]}>{transaction.type}</Badge>
               </td>
-              <td data-label="Date" className="table__muted mono">
+              <td data-label="Date" className="table__date table__muted mono">
                 {formatDate(transaction.date)}
               </td>
               <td data-label="Amount" className={`table__amount mono amount--${transaction.type}`}>
