@@ -19,7 +19,7 @@ export default function Login() {
 
   return (
     <>
-      <h1>Welcome back</h1>
+      <h1>Welcome</h1>
       <form className="form" onSubmit={handleSubmit} noValidate>
         <Notice message={submitError} />
         <Input
