@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Button } from "../components/Button.jsx";
 import { Input } from "../components/Input.jsx";
 import { Notice } from "../components/Notice.jsx";
+import { PasswordInput } from "../components/PasswordInput.jsx";
 import { useAuth } from "../hooks/useAuth.js";
 import { useForm } from "../hooks/useForm.js";
 import { VALIDATION } from "../utils/constants.js";
@@ -39,10 +40,9 @@ export default function Register() {
           onChange={handleChange}
           error={errors.email}
         />
-        <Input
+        <PasswordInput
           label={`Password (min ${VALIDATION.PASSWORD_MIN_LENGTH} characters)`}
           name="password"
-          type="password"
           autoComplete="new-password"
           value={values.password}
           onChange={handleChange}

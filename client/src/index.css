@@ -236,6 +236,33 @@ button {
   border-color: var(--color-expense);
 }
 
+/* password input with the show/hide eye button inside its right edge */
+.password-field {
+  position: relative;
+}
+
+.password-field input {
+  padding-right: 2.75rem;
+}
+
+/* Edge adds its own reveal icon; ours replaces it */
+.password-field input::-ms-reveal {
+  display: none;
+}
+
+.password-field__toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 100%;
+  padding: 0;
+  border-radius: var(--radius);
+}
+
 .field__error {
   font-size: var(--text-sm);
   color: var(--color-expense);
