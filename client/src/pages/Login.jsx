@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Button } from "../components/Button.jsx";
 import { Input } from "../components/Input.jsx";
 import { Notice } from "../components/Notice.jsx";
+import { PasswordInput } from "../components/PasswordInput.jsx";
 import { useAuth } from "../hooks/useAuth.js";
 import { useForm } from "../hooks/useForm.js";
 import { validateLogin } from "../utils/validation.js";
@@ -30,10 +31,9 @@ export default function Login() {
           onChange={handleChange}
           error={errors.email}
         />
-        <Input
+        <PasswordInput
           label="Password"
           name="password"
-          type="password"
           autoComplete="current-password"
           value={values.password}
           onChange={handleChange}
