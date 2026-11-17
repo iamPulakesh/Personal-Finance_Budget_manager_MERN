@@ -42,7 +42,7 @@ export function validateRegister({ name, email, password }) {
   else if (trimmedName.length > VALIDATION.NAME_MAX_LENGTH) {
     nameError = `Name must be at most ${VALIDATION.NAME_MAX_LENGTH} characters`;
   } else if (!VALIDATION.NAME_PATTERN.test(trimmedName)) {
-    nameError = "Name can only contain letters, spaces, apostrophes, hyphens and dots";
+    nameError = "Name can only contain letters and spaces";
   }
 
   return withoutEmpty({
