@@ -781,6 +781,15 @@ button {
   background: rgb(0 0 0 / 65%);
 }
 
+/* the page behind an open modal stays put */
+html:has(.modal[open]) {
+  overflow: hidden;
+}
+
+.modal {
+  overscroll-behavior: contain;
+}
+
 .modal__content {
   padding: var(--space-5);
 }
@@ -833,6 +842,24 @@ button {
   }
 }
 
+@keyframes sheet-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
 @media (max-width: 40rem) {
   /* bigger tap targets */
   .btn {
@@ -840,6 +867,12 @@ button {
   }
 
   /* navbar: logo and user on top, the page links as a full-width tab row below */
+  /* the blur behind the navbar is costly on phones and makes scrolling stutter */
+  .navbar {
+    background: var(--color-bg);
+    backdrop-filter: none;
+  }
+
   .navbar__inner {
     flex-wrap: wrap;
     gap: 0 var(--space-4);
@@ -1036,14 +1069,29 @@ button {
   .modal {
     width: 100%;
     max-width: 100%;
-    max-height: 92dvh;
+    /* svh, unlike dvh, doesn't change while the browser's address bar slides in and out */
+    max-height: 90svh;
     margin: auto 0 0;
     border-bottom: none;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
 
+  /* slide up with an ease that settles gently; the dark backdrop fades in with it */
   .modal[open] {
-    animation: sheet-up 0.2s ease-out;
+    animation: sheet-up 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .modal[open]::backdrop {
+    animation: fade-in 0.32s ease-out;
+  }
+
+  /* Modal adds this class on close, then waits for the slide down before unmounting */
+  .modal.modal--closing {
+    animation: sheet-down 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+
+  .modal.modal--closing::backdrop {
+    animation: fade-out 0.22s ease-in forwards;
   }
 
   .modal__content {
@@ -1061,7 +1109,10 @@ button {
 }
 
 @media (max-width: 40rem) and (prefers-reduced-motion: reduce) {
-  .modal[open] {
+  .modal[open],
+  .modal[open]::backdrop,
+  .modal.modal--closing,
+  .modal.modal--closing::backdrop {
     animation: none;
   }
 }

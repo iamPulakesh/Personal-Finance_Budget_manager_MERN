@@ -1,6 +1,6 @@
 // Transactions page: category chart plus a filtered, paginated list with add, edit and delete.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AsyncContent } from "../components/AsyncContent.jsx";
 import { Button } from "../components/Button.jsx";
 import { EmptyState } from "../components/EmptyState.jsx";
@@ -40,12 +40,15 @@ export default function Transactions() {
   const [editor, setEditor] = useState(null);
   // id of the transaction being deleted, so its button can show progress
   const [deletingId, setDeletingId] = useState(null);
+  // closing through the modal lets it slide away instead of vanishing
+  const editorModalRef = useRef(null);
+  const closeEditor = () => editorModalRef.current?.close();
 
   const handleSave = async (payload) => {
     const isEditing = Boolean(editor.transaction);
     if (isEditing) await update(editor.transaction.id, payload);
     else await create(payload);
-    setEditor(null);
+    closeEditor();
     showSuccess(isEditing ? "Transaction updated" : "Transaction added");
   };
 
@@ -126,6 +129,7 @@ export default function Transactions() {
 
       {editor && (
         <Modal
+          ref={editorModalRef}
           title={editor.transaction ? "Edit transaction" : "Add transaction"}
           onClose={() => setEditor(null)}
         >
@@ -133,7 +137,7 @@ export default function Transactions() {
             categories={categories}
             transaction={editor.transaction}
             onSubmit={handleSave}
-            onCancel={() => setEditor(null)}
+            onCancel={closeEditor}
           />
         </Modal>
       )}

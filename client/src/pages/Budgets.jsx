@@ -1,6 +1,6 @@
 // Budgets page: view, set, edit and delete monthly limits.
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { deleteBudget, listBudgets, saveBudget } from "../api/budgetsApi.js";
 import { AsyncContent } from "../components/AsyncContent.jsx";
 import { Button } from "../components/Button.jsx";
@@ -29,11 +29,14 @@ export default function Budgets() {
   const [editor, setEditor] = useState(null);
   // id of the budget being deleted, so its button can show progress
   const [deletingId, setDeletingId] = useState(null);
+  // closing through the modal lets it slide away instead of vanishing
+  const editorModalRef = useRef(null);
+  const closeEditor = () => editorModalRef.current?.close();
 
   const handleSave = async (values) => {
     await saveBudget({ ...values, month });
     reload();
-    setEditor(null);
+    closeEditor();
     showSuccess("Budget saved");
   };
 
@@ -80,6 +83,7 @@ export default function Budgets() {
 
       {editor && (
         <Modal
+          ref={editorModalRef}
           title={editor.budget ? `Edit ${editor.budget.category} budget` : "Set budget"}
           onClose={() => setEditor(null)}
         >
@@ -87,7 +91,7 @@ export default function Budgets() {
             categories={expenseCategories}
             budget={editor.budget}
             onSubmit={handleSave}
-            onCancel={() => setEditor(null)}
+            onCancel={closeEditor}
           />
         </Modal>
       )}
