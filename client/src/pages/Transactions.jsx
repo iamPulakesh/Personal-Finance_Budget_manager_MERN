@@ -1,8 +1,6 @@
-// Transactions page: category chart plus a filtered, paginated list with add, edit and delete,
-// and (for the owner) a button that emails this period's expense report.
+// Transactions page: category chart plus a filtered, paginated list with add, edit and delete.
 
 import { useRef, useState } from "react";
-import { sendReportNow } from "../api/reportsApi.js";
 import { AsyncContent } from "../components/AsyncContent.jsx";
 import { Button } from "../components/Button.jsx";
 import { EmptyState } from "../components/EmptyState.jsx";
@@ -13,15 +11,12 @@ import { CategorySummary } from "../features/transactions/CategorySummary.jsx";
 import { TransactionFilters } from "../features/transactions/TransactionFilters.jsx";
 import { TransactionForm } from "../features/transactions/TransactionForm.jsx";
 import { TransactionTable } from "../features/transactions/TransactionTable.jsx";
-import { useAuth } from "../hooks/useAuth.js";
 import { useCategories } from "../hooks/useCategories.js";
 import { useNotice } from "../hooks/useNotice.js";
 import { useTransactions } from "../hooks/useTransactions.js";
-import { formatDate } from "../utils/dates.js";
 import { getErrorMessage } from "../utils/format.js";
 
 export default function Transactions() {
-  const { user } = useAuth();
   const categories = useCategories();
   const { notice, showSuccess, showError, dismiss } = useNotice();
   const {
@@ -48,7 +43,6 @@ export default function Transactions() {
   // closing through the modal lets it slide away instead of vanishing
   const editorModalRef = useRef(null);
   const closeEditor = () => editorModalRef.current?.close();
-  const [isSendingReport, setIsSendingReport] = useState(false);
 
   const handleSave = async (payload) => {
     const isEditing = Boolean(editor.transaction);
@@ -71,31 +65,11 @@ export default function Transactions() {
     }
   };
 
-  // the monthly report goes out on the 7th; this sends the current period so far, to test it
-  const handleSendReport = async () => {
-    setIsSendingReport(true);
-    try {
-      const { period, sentTo } = await sendReportNow();
-      showSuccess(
-        `Report for ${formatDate(period.from)} – ${formatDate(period.to)} sent to ${sentTo}`,
-      );
-    } catch (sendError) {
-      showError(getErrorMessage(sendError));
-    } finally {
-      setIsSendingReport(false);
-    }
-  };
-
   const hasActiveFilters = Object.values(filters).some(Boolean);
 
   return (
     <>
       <PageHero title="Transaction history">
-        {user.receivesReports && (
-          <Button variant="secondary" isLoading={isSendingReport} onClick={handleSendReport}>
-            Email report
-          </Button>
-        )}
         <Button onClick={() => setEditor({ transaction: null })}>Add transaction</Button>
       </PageHero>
 
