@@ -5,8 +5,15 @@ import { BCRYPT_SALT_ROUNDS, MONGO_DUPLICATE_KEY_CODE } from "../constants/secur
 import { User } from "../models/User.js";
 import { ApiError } from "../utils/ApiError.js";
 import { signToken } from "../utils/jwt.js";
+import { isReportRecipient } from "./reportService.js";
 
-const toPublicUser = ({ id, name, email }) => ({ id, name, email });
+// receivesReports lets the app show the "Email report" button to the owner only
+const toPublicUser = ({ id, name, email }) => ({
+  id,
+  name,
+  email,
+  receivesReports: isReportRecipient(email),
+});
 
 const startSession = (user) => ({ user: toPublicUser(user), token: signToken(user.id) });
 

@@ -40,7 +40,7 @@ export function createTransaction(userId, data) {
 
 // the user's transactions narrowed by any filters that were sent;
 // the id is cast to ObjectId so the same filter also works in aggregate()
-function buildListFilter(userId, { type, category, month, from, to }) {
+export function buildListFilter(userId, { type, category, month, from, to }) {
   const filter = { user: new mongoose.Types.ObjectId(userId) };
   if (type) filter.type = type;
   if (category) filter.category = category;

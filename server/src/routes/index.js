@@ -5,6 +5,7 @@ import authRoutes from "./authRoutes.js";
 import budgetRoutes from "./budgetRoutes.js";
 import categoryRoutes from "./categoryRoutes.js";
 import dashboardRoutes from "./dashboardRoutes.js";
+import reportRoutes from "./reportRoutes.js";
 import transactionRoutes from "./transactionRoutes.js";
 
 const router = Router();
@@ -17,5 +18,6 @@ router.use("/categories", categoryRoutes);
 router.use("/transactions", transactionRoutes);
 router.use("/budgets", budgetRoutes);
 router.use("/dashboard", dashboardRoutes);
+router.use("/reports", reportRoutes);
 
 export default router;

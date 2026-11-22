@@ -18,6 +18,10 @@ export class ApiError extends Error {
     return new ApiError(HTTP_STATUS.UNAUTHORIZED, message);
   }
 
+  static forbidden(message) {
+    return new ApiError(HTTP_STATUS.FORBIDDEN, message);
+  }
+
   static notFound(message) {
     return new ApiError(HTTP_STATUS.NOT_FOUND, message);
   }
@@ -28,5 +32,10 @@ export class ApiError extends Error {
 
   static tooManyRequests(message) {
     return new ApiError(HTTP_STATUS.TOO_MANY_REQUESTS, message);
+  }
+
+  // a service we depend on (e.g. the email provider) failed
+  static badGateway(message) {
+    return new ApiError(HTTP_STATUS.BAD_GATEWAY, message);
   }
 }
