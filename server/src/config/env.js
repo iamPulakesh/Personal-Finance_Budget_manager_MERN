@@ -20,10 +20,21 @@ const envSchema = z
       .optional(),
     RESEND_API_KEY: z.string().min(1).optional(),
     REPORT_FROM: z.string().min(1).default("FinanceManager <onboarding@resend.dev>"),
+
+    // bill reminders: off unless both are set. messages go to this one chat.
+    TELEGRAM_BOT_TOKEN: z.string().min(1).optional(),
+    TELEGRAM_CHAT_ID: z
+      .string()
+      .regex(/^-?\d+$/, "TELEGRAM_CHAT_ID must be a numeric chat id")
+      .optional(),
   })
   .refine((env) => !env.REPORT_EMAIL || env.RESEND_API_KEY, {
     path: ["RESEND_API_KEY"],
     error: "RESEND_API_KEY is required when REPORT_EMAIL is set",
+  })
+  .refine((env) => Boolean(env.TELEGRAM_BOT_TOKEN) === Boolean(env.TELEGRAM_CHAT_ID), {
+    path: ["TELEGRAM_CHAT_ID"],
+    error: "Set both TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID, or leave both empty",
   });
 
 // a blank line like "REPORT_EMAIL=" counts as not set

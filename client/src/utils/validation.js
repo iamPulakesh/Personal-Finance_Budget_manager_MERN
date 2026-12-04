@@ -4,6 +4,7 @@ import { VALIDATION } from "./constants.js";
 import { getToday } from "./dates.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const NOTIFY_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const hasMoneyPrecision = (value) => Math.round(value * 100) / 100 === value;
 
@@ -77,7 +78,10 @@ export function validateBudget({ category, limit }) {
 }
 
 // originalDueDate lets an overdue reminder keep its date; any other past date is rejected
-export function validateReminder({ title, amount, category, dueDate, note }, originalDueDate) {
+export function validateReminder(
+  { title, amount, category, dueDate, notifyTime, note },
+  originalDueDate,
+) {
   const originalDay = originalDueDate ? originalDueDate.slice(0, 10) : "";
   const trimmedTitle = title.trim();
   let titleError;
@@ -97,6 +101,9 @@ export function validateReminder({ title, amount, category, dueDate, note }, ori
     amount: validateAmount(amount, "Amount"),
     category: category ? undefined : "Choose a category",
     dueDate: dueError,
+    notifyTime: NOTIFY_TIME_PATTERN.test((notifyTime || "").slice(0, 5))
+      ? undefined
+      : "Choose a notification time",
     note:
       note.length > VALIDATION.DESCRIPTION_MAX_LENGTH
         ? `Note must be at most ${VALIDATION.DESCRIPTION_MAX_LENGTH} characters`

@@ -38,6 +38,11 @@ const reminderFields = {
     .max(DESCRIPTION_MAX_LENGTH, `Note must be at most ${DESCRIPTION_MAX_LENGTH} characters`)
     .default(""),
   repeats: z.enum(REMINDER_REPEAT_VALUES).default("none"),
+  // some browsers send HH:mm:ss; only the hour and minute are kept
+  notifyTime: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/, "Notification time must be HH:mm")
+    .transform((value) => value.slice(0, 5)),
 };
 
 export const listRemindersSchema = z.object({

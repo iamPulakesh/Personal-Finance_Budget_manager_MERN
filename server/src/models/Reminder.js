@@ -19,15 +19,26 @@ const reminderSchema = new mongoose.Schema(
     amount: { type: Number, required: true, min: MIN_AMOUNT },
     category: { type: String, enum: EXPENSE_CATEGORIES, required: true },
     dueDate: { type: Date, required: true },
+    // "HH:mm" in India time: when the Telegram message goes out on the due date
+    notifyTime: {
+      type: String,
+      required: true,
+      match: /^([01]\d|2[0-3]):[0-5]\d$/,
+      default: "09:00",
+    },
     note: { type: String, trim: true, maxlength: DESCRIPTION_MAX_LENGTH, default: "" },
     repeats: { type: String, enum: REMINDER_REPEAT_VALUES, default: REMINDER_REPEATS.NONE },
     status: { type: String, enum: REMINDER_STATUS_VALUES, default: REMINDER_STATUS.PENDING },
     paidAt: { type: Date, default: null },
+    // set once the Telegram message has been sent, so it is not sent again
+    notifiedAt: { type: Date, default: null },
   },
   baseSchemaOptions,
 );
 
 // open reminders by due date, and the paid history
 reminderSchema.index({ user: 1, status: 1, dueDate: 1 });
+// the Telegram job looks for pending reminders that have not been sent yet
+reminderSchema.index({ status: 1, notifiedAt: 1, dueDate: 1 });
 
 export const Reminder = mongoose.model("Reminder", reminderSchema);

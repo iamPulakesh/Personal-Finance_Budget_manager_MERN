@@ -17,6 +17,7 @@ const getInitialValues = (reminder) =>
         amount: String(reminder.amount),
         category: reminder.category,
         dueDate: toDateInputValue(reminder.dueDate),
+        notifyTime: reminder.notifyTime ?? "09:00",
         note: reminder.note,
         repeats: reminder.repeats,
       }
@@ -25,6 +26,7 @@ const getInitialValues = (reminder) =>
         amount: "",
         category: "",
         dueDate: "",
+        notifyTime: "09:00",
         note: "",
         repeats: REMINDER_REPEATS.NONE,
       };
@@ -40,6 +42,7 @@ export function ReminderForm({ categories, reminder, onSubmit, onCancel }) {
           amount: Number(formValues.amount),
           category: formValues.category,
           dueDate: formValues.dueDate,
+          notifyTime: formValues.notifyTime.slice(0, 5),
           note: formValues.note.trim(),
           repeats: formValues.repeats,
         }),
@@ -70,6 +73,17 @@ export function ReminderForm({ categories, reminder, onSubmit, onCancel }) {
           onChange={handleChange}
           error={errors.amount}
         />
+        <Select
+          label="Category"
+          name="category"
+          value={values.category}
+          onChange={handleChange}
+          options={toOptions(categories)}
+          placeholder="Choose a category"
+          error={errors.category}
+        />
+      </div>
+      <div className="form__row">
         <Input
           label="Due date"
           name="dueDate"
@@ -79,16 +93,17 @@ export function ReminderForm({ categories, reminder, onSubmit, onCancel }) {
           onChange={handleChange}
           error={errors.dueDate}
         />
+        <Input
+          label="Notify at"
+          name="notifyTime"
+          type="time"
+          step="60"
+          value={values.notifyTime}
+          onChange={handleChange}
+          error={errors.notifyTime}
+        />
       </div>
-      <Select
-        label="Category"
-        name="category"
-        value={values.category}
-        onChange={handleChange}
-        options={toOptions(categories)}
-        placeholder="Choose a category"
-        error={errors.category}
-      />
+      <p className="check__hint">Telegram is sent at this time on the due date (India time).</p>
       <Input
         label="Note (optional)"
         name="note"

@@ -54,6 +54,16 @@ export function getDaysUntil(isoDate, today = getToday()) {
   return Math.round((to - from) / DAY_MS);
 }
 
+// "HH:mm" from a time input, shown in the same 12-hour clock as the rest of the app
+export function formatTime(hhmm) {
+  const [hour, minute] = hhmm.split(":").map(Number);
+  return new Date(Date.UTC(2020, 0, 1, hour, minute)).toLocaleTimeString(LOCALE, {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+  });
+}
+
 export function formatDueLabel(isoDate, today = getToday()) {
   const days = getDaysUntil(isoDate, today);
   if (days < -1) return `${Math.abs(days)} days overdue`;

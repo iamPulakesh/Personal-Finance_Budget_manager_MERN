@@ -11,8 +11,32 @@ import { addUtcMonths, getEarliestDueInstant } from "../utils/dates.js";
 
 const NOT_FOUND_MESSAGE = "Reminder not found";
 
-function toReminder({ id, title, amount, category, dueDate, note, repeats, status, paidAt }) {
-  return { id, title, amount, category, dueDate, note, repeats, status, paidAt };
+function toReminder({
+  id,
+  title,
+  amount,
+  category,
+  dueDate,
+  notifyTime,
+  note,
+  repeats,
+  status,
+  paidAt,
+  notifiedAt,
+}) {
+  return {
+    id,
+    title,
+    amount,
+    category,
+    dueDate,
+    notifyTime: notifyTime || "09:00",
+    note,
+    repeats,
+    status,
+    paidAt,
+    notifiedAt,
+  };
 }
 
 // walk forward until the next due date is still today or later, so a late payment
@@ -54,7 +78,13 @@ export async function updateReminder(userId, id, data) {
     throw ApiError.badRequest("Paid reminders can't be edited");
   }
 
+  const scheduleChanged =
+    reminder.dueDate.getTime() !== data.dueDate.getTime() ||
+    (reminder.notifyTime || "09:00") !== data.notifyTime;
+
   reminder.set(data);
+  // a new date or time should send again, even if the old slot already notified
+  if (scheduleChanged) reminder.notifiedAt = null;
   await reminder.save();
   return toReminder(reminder);
 }
@@ -90,6 +120,7 @@ export async function payReminder(userId, id) {
       category: reminder.category,
       note: reminder.note,
       repeats: reminder.repeats,
+      notifyTime: reminder.notifyTime,
       dueDate: nextOpenMonthlyDate(reminder.dueDate),
     });
     nextReminder = toReminder(created);

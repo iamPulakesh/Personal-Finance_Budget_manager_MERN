@@ -2,7 +2,7 @@
 
 import { Button } from "../../components/Button.jsx";
 import { REMINDER_REPEATS, REMINDER_SOON_DAYS, REMINDER_STATUS } from "../../utils/constants.js";
-import { formatDate, formatDueLabel, getDaysUntil } from "../../utils/dates.js";
+import { formatDate, formatDueLabel, formatTime, getDaysUntil } from "../../utils/dates.js";
 import { formatCurrency } from "../../utils/format.js";
 
 function dueTone(reminder) {
@@ -26,11 +26,20 @@ export function ReminderList({ reminders, onPay, onEdit, onDelete, payingId, del
               <span className="reminder-item__meta">
                 {reminder.category}
                 <span aria-hidden="true"> · </span>
-                <span className="mono">{formatDate(reminder.dueDate)}</span>
+                <span className="mono">
+                  {formatDate(reminder.dueDate)}
+                  {reminder.notifyTime ? `, ${formatTime(reminder.notifyTime)}` : ""}
+                </span>
                 <span aria-hidden="true"> · </span>
                 <span className={`reminder-item__due reminder-item__due--${tone}`}>
                   {isPaid ? "Paid" : formatDueLabel(reminder.dueDate)}
                 </span>
+                {!isPaid && reminder.notifiedAt && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    Notified
+                  </>
+                )}
                 {reminder.repeats === REMINDER_REPEATS.MONTHLY && (
                   <>
                     <span aria-hidden="true"> · </span>
