@@ -1,13 +1,20 @@
-// Telegram for bill reminders: send a message at the due time, and mark the bill paid
-// when that chat replies "Paid". The bot token and chat id live in the environment.
-// Outgoing messages are checked every minute in India time. A reminder is claimed before
-// sending, so a restart or a second server cannot deliver the same bill twice.
-// Incoming messages are read with long polling, and only this chat can mark a bill paid.
+// Telegram for this app: bill reminders, marking one paid, and saving an expense
+// typed in the chat ("50 for food at university"). The bot token and chat id live
+// in the environment. Outgoing reminders are checked every minute in India time.
+// A reminder is claimed before sending, so a restart cannot deliver it twice.
+// Incoming messages are read with long polling, and only this chat is accepted.
 
 import { env } from "../config/env.js";
+import { EXPENSE_CATEGORIES } from "../constants/categories.js";
 import { REMINDER_STATUS } from "../constants/reminder.js";
+import { TRANSACTION_TYPES } from "../constants/transactionTypes.js";
+import { DESCRIPTION_MAX_LENGTH, MAX_AMOUNT, MIN_AMOUNT } from "../constants/validation.js";
 import { Reminder } from "../models/Reminder.js";
+import { User } from "../models/User.js";
 import { payReminder } from "../services/reminderService.js";
+import { createTransaction } from "../services/transactionService.js";
+import { getDayStart } from "../utils/dates.js";
+import { hasValidPrecision } from "../utils/money.js";
 
 const TIME_ZONE = "Asia/Kolkata";
 const CHECK_INTERVAL_MS = 60 * 1000;
@@ -17,9 +24,25 @@ const POLL_REQUEST_TIMEOUT_MS = 35_000;
 const MAX_SENDS_PER_CHECK = 10;
 const DEFAULT_NOTIFY_TIME = "09:00";
 
+const FORMAT_REPLY = [
+  "Use the proper format to send a message.",
+  "Example: <amount> for <category_of_expense>",
+].join("\n");
+const CONFLICT_WAIT_MS = 20_000;
+
 let isChecking = false;
 let isPolling = false;
+let listening = false;
+let stopPolling = false;
+let conflictNoted = false;
 let pollOffset = 0;
+const pollController = new AbortController();
+
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function isTelegramConflict(error) {
+  return String(error.message).toLowerCase().includes("terminated by other getupdates");
+}
 
 export function isTelegramConfigured() {
   return Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID);
@@ -62,6 +85,53 @@ export function isPaidCommand(text) {
     .toLowerCase()
     .replace(/[.!]+$/, "");
   return word === "paid" || word === "/paid" || /^\/paid@[a-z0-9_]+$/.test(word);
+}
+
+const EXPENSE_MESSAGE = /^(?:₹\s*|rs\.?\s*)?([\d,]+(?:\.\d+)?)\s+for\s+(\S.*)$/i;
+const EXPENSE_HINT = "Couldn't save that. Example: <amount> for <category_of_expense>";
+
+function matchExpenseCategory(detail) {
+  const lower = detail.toLowerCase();
+  let found = null;
+  let foundAt = Infinity;
+
+  for (const category of EXPENSE_CATEGORIES) {
+    const pattern = new RegExp(`(?:^|\\s)${category.toLowerCase()}(?=\\s|$)`, "i");
+    const index = lower.search(pattern);
+    if (index !== -1 && index < foundAt) {
+      found = category;
+      foundAt = index;
+    }
+  }
+
+  return found ?? "Other";
+}
+
+/**
+ * "50 for food at university" -> amount 50, category Food,
+ * description "for food at university". Returns null when it is not an expense message.
+ */
+export function parseExpenseMessage(text) {
+  if (typeof text !== "string") return null;
+  const match = text.trim().match(EXPENSE_MESSAGE);
+  if (!match) return null;
+
+  const amount = Number(match[1].replace(/,/g, ""));
+  const detail = match[2].replace(/\s+/g, " ").trim();
+  if (
+    !Number.isFinite(amount) ||
+    amount < MIN_AMOUNT ||
+    amount > MAX_AMOUNT ||
+    !hasValidPrecision(amount)
+  ) {
+    return { error: EXPENSE_HINT };
+  }
+
+  return {
+    amount,
+    category: matchExpenseCategory(detail),
+    description: `for ${detail}`.slice(0, DESCRIPTION_MAX_LENGTH),
+  };
 }
 
 function formatClock(hhmm) {
@@ -160,16 +230,25 @@ function formatDueDay(dueDate) {
   });
 }
 
-async function callTelegram(method, payload, timeoutMs) {
+async function callTelegram(method, payload, timeoutMs, signal) {
+  const signals = [AbortSignal.timeout(timeoutMs)];
+  if (signal) signals.push(signal);
+
   let response;
   try {
     response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: AbortSignal.any(signals),
     });
   } catch (error) {
+    // shutting down, or another session still holds the poll: the caller decides
+    if (signal?.aborted) {
+      const stopped = new Error("Telegram polling stopped");
+      stopped.name = "AbortError";
+      throw stopped;
+    }
     throw new Error(`Couldn't reach Telegram: ${error.message}`);
   }
 
@@ -226,22 +305,86 @@ async function handlePaidMessage(replyMessageId) {
   console.info(`Telegram marked paid: ${reminder.title}`);
 }
 
+// the person typing in this chat: their own account, not the seeded demo account
+async function findChatAccount() {
+  const users = await User.find().sort({ createdAt: 1 });
+  if (users.length === 0) return null;
+  if (users.length === 1) return users[0];
+
+  const people = users.filter((user) => user.email !== "demo@example.com");
+  if (people.length === 1) return people[0];
+
+  const latestReminder = await Reminder.findOne().sort({ updatedAt: -1 });
+  if (latestReminder) return User.findById(latestReminder.user);
+  return users[users.length - 1];
+}
+
+async function saveTelegramExpense(expense) {
+  if (expense.error) {
+    await sendTelegramMessage(expense.error);
+    return;
+  }
+
+  const account = await findChatAccount();
+  if (!account) {
+    await sendTelegramMessage("Couldn't save that expense because there is no account yet.");
+    return;
+  }
+
+  await createTransaction(account.id, {
+    type: TRANSACTION_TYPES.EXPENSE,
+    amount: expense.amount,
+    category: expense.category,
+    description: expense.description,
+    date: getDayStart(getIndiaClock().day),
+  });
+
+  const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
+    expense.amount,
+  );
+  await sendTelegramMessage(`Added ${money} · ${expense.category}\n${expense.description}`);
+  console.info(`Telegram expense saved: ${expense.amount} ${expense.category}`);
+}
+
 async function handleUpdate(update) {
   const message = update.message;
-  if (!message || String(message.chat?.id) !== env.TELEGRAM_CHAT_ID) return;
-  if (!isPaidCommand(message.text)) return;
-  await handlePaidMessage(message.reply_to_message?.message_id);
+  if (!message || message.from?.is_bot) return;
+  if (String(message.chat?.id) !== env.TELEGRAM_CHAT_ID) return;
+  if (!message.text) return;
+
+  if (isPaidCommand(message.text)) {
+    await handlePaidMessage(message.reply_to_message?.message_id);
+    return;
+  }
+
+  const expense = parseExpenseMessage(message.text);
+  if (!expense) {
+    await sendTelegramMessage(FORMAT_REPLY);
+    return;
+  }
+  await saveTelegramExpense(expense);
+}
+
+// another dev server, or a restart, can still be holding Telegram's one poll slot
+async function waitForPollSlot(error) {
+  if (!conflictNoted) {
+    console.info("Telegram is waiting for the other session to finish, then it will continue.");
+    conflictNoted = true;
+  }
+  await delay(isTelegramConflict(error) ? CONFLICT_WAIT_MS : 5000);
 }
 
 async function pollOnce() {
-  if (isPolling) return;
+  if (isPolling || stopPolling) return;
   isPolling = true;
   try {
     const updates = await callTelegram(
       "getUpdates",
       { offset: pollOffset, timeout: POLL_TIMEOUT_SECONDS, allowed_updates: ["message"] },
       POLL_REQUEST_TIMEOUT_MS,
+      pollController.signal,
     );
+    conflictNoted = false;
 
     for (const update of updates ?? []) {
       try {
@@ -253,12 +396,18 @@ async function pollOnce() {
       }
     }
   } catch (error) {
+    if (stopPolling || error.name === "AbortError") return;
+    const message = String(error.message).toLowerCase();
     // getUpdates refuses while a webhook is set; this bot only needs polling
-    if (String(error.message).toLowerCase().includes("webhook")) {
+    if (message.includes("webhook")) {
       await callTelegram("deleteWebhook", {}, TELEGRAM_TIMEOUT_MS).catch(() => {});
     }
+    if (isTelegramConflict(error)) {
+      await waitForPollSlot(error);
+      return;
+    }
     console.error("Telegram poll failed, will retry:", error.message);
-    await new Promise((resolve) => setTimeout(resolve, 5000));
+    await delay(5000);
   } finally {
     isPolling = false;
   }
@@ -268,7 +417,12 @@ async function pollOnce() {
 async function skipBacklog() {
   let offset = 0;
   for (;;) {
-    const updates = await callTelegram("getUpdates", { timeout: 0, offset }, TELEGRAM_TIMEOUT_MS);
+    const updates = await callTelegram(
+      "getUpdates",
+      { timeout: 0, offset },
+      TELEGRAM_TIMEOUT_MS,
+      pollController.signal,
+    );
     if (!updates?.length) {
       pollOffset = offset;
       return;
@@ -280,12 +434,40 @@ async function skipBacklog() {
 }
 
 function listenForPaidReplies() {
-  const loop = () => {
-    pollOnce().finally(() => setTimeout(loop, 0));
+  if (listening) return;
+  listening = true;
+
+  const shutdown = () => {
+    stopPolling = true;
+    pollController.abort();
   };
+  process.once("SIGINT", shutdown);
+  process.once("SIGTERM", shutdown);
+
+  const loop = () => {
+    if (stopPolling) return;
+    pollOnce().finally(() => {
+      if (!stopPolling) setTimeout(loop, 0);
+    });
+  };
+
   skipBacklog()
-    .catch((error) => console.error("Telegram poll failed, will retry:", error.message))
-    .finally(loop);
+    .catch(async (error) => {
+      if (stopPolling || error.name === "AbortError") return;
+      if (isTelegramConflict(error)) {
+        await waitForPollSlot(error);
+        return;
+      }
+      if (String(error.message).toLowerCase().includes("webhook")) {
+        await callTelegram("deleteWebhook", {}, TELEGRAM_TIMEOUT_MS).catch(() => {});
+        return;
+      }
+      console.error("Telegram poll failed, will retry:", error.message);
+      await delay(5000);
+    })
+    .finally(() => {
+      if (!stopPolling) loop();
+    });
 }
 
 export function startTelegramReminderJob() {

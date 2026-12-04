@@ -6,7 +6,7 @@ A web app that helps you keep track of your money. You record what you earn and 
 
 - **Auth**: create an account, log in and log out. Each user sees only their own data.
 - **Dashboard**: pick any month to see your total income, total expenses and what's left, a chart of where your money went, and how each budget is doing.
-- **Transactions**: add, edit and delete your income and expenses. Filter them by type, category or month, and go through your expenditure history.
+- **Transactions**: add, edit and delete your income and expenses. Filter them by type, category or month, and go through your expenditure history. From Telegram you can write `50 for food` or `50 for food at university`: the amount is deducted from the net balance, the category is Food, and the rest is saved as the description.
 - **Budgets**: set a monthly limit for any expense category and save yourself from going over the limit.
 - **Reminders**: set a future due date for a bill or expense, see what is overdue or coming up, and mark it paid. Marking it paid records the amount as an expense, so the net balance comes down. A monthly bill can add the next reminder for you. At the time you set on that date, a Telegram message is sent to your chat. Replying `Paid` in that chat marks the bill paid here.
 
