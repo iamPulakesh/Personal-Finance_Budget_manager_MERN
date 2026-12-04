@@ -75,3 +75,31 @@ export function validateBudget({ category, limit }) {
     limit: validateAmount(limit, "Budget limit"),
   });
 }
+
+// originalDueDate lets an overdue reminder keep its date; any other past date is rejected
+export function validateReminder({ title, amount, category, dueDate, note }, originalDueDate) {
+  const originalDay = originalDueDate ? originalDueDate.slice(0, 10) : "";
+  const trimmedTitle = title.trim();
+  let titleError;
+  if (!trimmedTitle) titleError = "Bill name is required";
+  else if (trimmedTitle.length > VALIDATION.REMINDER_TITLE_MAX_LENGTH) {
+    titleError = `Bill name must be at most ${VALIDATION.REMINDER_TITLE_MAX_LENGTH} characters`;
+  }
+
+  let dueError;
+  if (!dueDate) dueError = "Due date is required";
+  else if (dueDate < getToday() && dueDate !== originalDay) {
+    dueError = "Due date cannot be in the past";
+  }
+
+  return withoutEmpty({
+    title: titleError,
+    amount: validateAmount(amount, "Amount"),
+    category: category ? undefined : "Choose a category",
+    dueDate: dueError,
+    note:
+      note.length > VALIDATION.DESCRIPTION_MAX_LENGTH
+        ? `Note must be at most ${VALIDATION.DESCRIPTION_MAX_LENGTH} characters`
+        : undefined,
+  });
+}

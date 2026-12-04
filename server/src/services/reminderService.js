@@ -1,0 +1,99 @@
+// Reminder logic: list, create, update, delete, and mark a bill paid.
+
+import {
+  PAID_REMINDER_LIST_LIMIT,
+  REMINDER_REPEATS,
+  REMINDER_STATUS,
+} from "../constants/reminder.js";
+import { Reminder } from "../models/Reminder.js";
+import { ApiError } from "../utils/ApiError.js";
+import { addUtcMonths, getEarliestDueInstant } from "../utils/dates.js";
+
+const NOT_FOUND_MESSAGE = "Reminder not found";
+
+function toReminder({ id, title, amount, category, dueDate, note, repeats, status, paidAt }) {
+  return { id, title, amount, category, dueDate, note, repeats, status, paidAt };
+}
+
+// walk forward until the next due date is still today or later, so a late payment
+// does not immediately create another overdue reminder
+function nextOpenMonthlyDate(dueDate) {
+  const earliest = getEarliestDueInstant().getTime();
+  let next = addUtcMonths(dueDate, 1);
+
+  for (let step = 0; step < 240 && next.getTime() < earliest; step += 1) {
+    next = addUtcMonths(next, 1);
+  }
+
+  return next;
+}
+
+/** Pending reminders soonest first. Paid ones newest first, capped for the page. */
+export async function listReminders(userId, status) {
+  const isPaid = status === REMINDER_STATUS.PAID;
+  const query = Reminder.find({ user: userId, status }).sort(
+    isPaid ? { dueDate: -1, _id: -1 } : { dueDate: 1, _id: 1 },
+  );
+
+  if (isPaid) query.limit(PAID_REMINDER_LIST_LIMIT);
+
+  const reminders = await query;
+  return reminders.map(toReminder);
+}
+
+export async function createReminder(userId, data) {
+  const reminder = await Reminder.create({ ...data, user: userId });
+  return toReminder(reminder);
+}
+
+export async function updateReminder(userId, id, data) {
+  const reminder = await Reminder.findOne({ _id: id, user: userId });
+
+  if (!reminder) throw ApiError.notFound(NOT_FOUND_MESSAGE);
+  if (reminder.status === REMINDER_STATUS.PAID) {
+    throw ApiError.badRequest("Paid reminders can't be edited");
+  }
+
+  reminder.set(data);
+  await reminder.save();
+  return toReminder(reminder);
+}
+
+export async function deleteReminder(userId, id) {
+  const reminder = await Reminder.findOneAndDelete({ _id: id, user: userId });
+
+  if (!reminder) throw ApiError.notFound(NOT_FOUND_MESSAGE);
+}
+
+/**
+ * Marks the reminder paid. A monthly bill also gets its next open reminder,
+ * on the same day next month.
+ */
+export async function payReminder(userId, id) {
+  const reminder = await Reminder.findOne({ _id: id, user: userId });
+
+  if (!reminder) throw ApiError.notFound(NOT_FOUND_MESSAGE);
+  if (reminder.status === REMINDER_STATUS.PAID) {
+    throw ApiError.badRequest("This reminder is already paid");
+  }
+
+  reminder.status = REMINDER_STATUS.PAID;
+  reminder.paidAt = new Date();
+  await reminder.save();
+
+  let nextReminder = null;
+  if (reminder.repeats === REMINDER_REPEATS.MONTHLY) {
+    const created = await Reminder.create({
+      user: userId,
+      title: reminder.title,
+      amount: reminder.amount,
+      category: reminder.category,
+      note: reminder.note,
+      repeats: reminder.repeats,
+      dueDate: nextOpenMonthlyDate(reminder.dueDate),
+    });
+    nextReminder = toReminder(created);
+  }
+
+  return { reminder: toReminder(reminder), nextReminder };
+}

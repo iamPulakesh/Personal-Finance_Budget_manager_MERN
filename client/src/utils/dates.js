@@ -40,3 +40,25 @@ export function withRangeEnd({ from }, to) {
 }
 
 export const toDateInputValue = (isoDate) => isoDate.slice(0, DATE_LENGTH);
+
+export const getDueDay = (isoDate) => isoDate.slice(0, DATE_LENGTH);
+
+const DAY_MS = 86_400_000;
+
+// whole days from today until the due date; negative when the bill is overdue
+export function getDaysUntil(isoDate, today = getToday()) {
+  const [year, month, day] = today.split("-").map(Number);
+  const [dueYear, dueMonth, dueDay] = getDueDay(isoDate).split("-").map(Number);
+  const from = Date.UTC(year, month - 1, day);
+  const to = Date.UTC(dueYear, dueMonth - 1, dueDay);
+  return Math.round((to - from) / DAY_MS);
+}
+
+export function formatDueLabel(isoDate, today = getToday()) {
+  const days = getDaysUntil(isoDate, today);
+  if (days < -1) return `${Math.abs(days)} days overdue`;
+  if (days === -1) return "1 day overdue";
+  if (days === 0) return "Due today";
+  if (days === 1) return "Due tomorrow";
+  return `Due in ${days} days`;
+}

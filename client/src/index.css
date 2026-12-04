@@ -520,6 +520,23 @@ button {
   font-weight: 500;
 }
 
+.panel__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.panel__heading .panel__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: 0;
+}
+
 .chart-legend-label {
   font-size: var(--text-md);
   color: var(--color-muted);
@@ -767,6 +784,142 @@ button {
   color: var(--color-muted);
 }
 
+/* ---------- Reminders ---------- */
+.nav-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  margin-left: 0.4rem;
+  padding: 0 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-bg);
+  background: var(--color-expense);
+  border-radius: 999px;
+}
+
+.view-switch {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--gutter);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.view-switch .is-active {
+  color: var(--color-text);
+  background: var(--color-raised);
+  border-color: var(--color-text);
+}
+
+.group-title {
+  margin-bottom: var(--space-4);
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.reminder-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.reminder-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-4);
+  align-items: start;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.reminder-item--overdue {
+  box-shadow: inset 3px 0 0 var(--color-expense);
+}
+
+.reminder-item--soon {
+  box-shadow: inset 3px 0 0 var(--color-warning);
+}
+
+.reminder-item__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.reminder-item__title {
+  font-weight: 500;
+}
+
+.reminder-item__meta,
+.reminder-item__note,
+.reminder-more {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.reminder-item__due--overdue {
+  color: var(--color-expense);
+}
+
+.reminder-item__due--soon {
+  color: var(--color-warning);
+}
+
+.reminder-item__due--paid {
+  color: var(--color-income);
+}
+
+.reminder-item__amount {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.reminder-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: var(--space-2);
+}
+
+.reminder-more {
+  margin-top: var(--space-4);
+}
+
+.bills-panel {
+  border-top: 1px solid var(--color-border);
+}
+
+.check {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  font-size: var(--text-md);
+}
+
+.check input {
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.2rem;
+  accent-color: var(--color-text);
+}
+
+.check__hint {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
 /* ---------- Modal, spinner, empty state ---------- */
 .modal {
   width: min(32rem, calc(100% - 2rem));
@@ -902,6 +1055,8 @@ html:has(.modal[open]) {
     flex: 1;
     justify-content: center;
     min-height: 2.75rem;
+    padding-inline: 0.15rem;
+    font-size: 0.8125rem;
   }
 
   /* page heading: actions stretch to a full-width row under the title */

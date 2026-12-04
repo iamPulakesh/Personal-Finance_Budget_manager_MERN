@@ -4,10 +4,12 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { Brand } from "../components/Brand.jsx";
 import { Button } from "../components/Button.jsx";
 import { useAuth } from "../hooks/useAuth.js";
+import { useReminders } from "../hooks/useReminders.js";
 import { NAV_ITEMS } from "../utils/constants.js";
 
 export function AppLayout() {
   const { user, logout } = useAuth();
+  const { overdueCount } = useReminders();
 
   return (
     <>
@@ -20,6 +22,12 @@ export function AppLayout() {
             {NAV_ITEMS.map(({ to, label, end }) => (
               <NavLink key={to} to={to} end={end}>
                 {label}
+                {to === "/reminders" && overdueCount > 0 && (
+                  <span className="nav-count">
+                    {overdueCount}
+                    <span className="visually-hidden"> overdue</span>
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>

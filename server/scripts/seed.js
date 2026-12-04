@@ -3,6 +3,7 @@
 import { connectDb, disconnectDb } from "../src/config/db.js";
 import { env } from "../src/config/env.js";
 import { Budget } from "../src/models/Budget.js";
+import { Reminder } from "../src/models/Reminder.js";
 import { Transaction } from "../src/models/Transaction.js";
 import { User } from "../src/models/User.js";
 import { register } from "../src/services/authService.js";
@@ -68,6 +69,7 @@ async function seed() {
     await Promise.all([
       Transaction.deleteMany({ user: existing.id }),
       Budget.deleteMany({ user: existing.id }),
+      Reminder.deleteMany({ user: existing.id }),
       existing.deleteOne(),
     ]);
   }
@@ -82,6 +84,40 @@ async function seed() {
   );
   await Transaction.insertMany(months.flatMap(({ transactions }) => transactions));
   await Budget.insertMany(months.flatMap(({ budgets }) => budgets));
+
+  const dueIn = (days) => {
+    const now = new Date();
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + days));
+  };
+  await Reminder.insertMany([
+    {
+      user: userId,
+      title: "House rent",
+      amount: 15000,
+      category: "Rent",
+      dueDate: dueIn(3),
+      note: "Transfer before the due date",
+      repeats: "monthly",
+    },
+    {
+      user: userId,
+      title: "Electricity bill",
+      amount: 2400,
+      category: "Utilities",
+      dueDate: dueIn(-1),
+      note: "",
+      repeats: "monthly",
+    },
+    {
+      user: userId,
+      title: "Internet",
+      amount: 799,
+      category: "Utilities",
+      dueDate: dueIn(12),
+      note: "Auto-debit",
+      repeats: "none",
+    },
+  ]);
 
   console.info(`Seeded demo account: ${DEMO_USER.email} / ${DEMO_USER.password}`);
 }
