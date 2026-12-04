@@ -99,10 +99,13 @@ export async function getCategorySummary(userId, filters) {
   };
 }
 
-/** Income and expense totals for a month. */
+/** Income and expense totals. With a month, that month only; otherwise the whole account. */
 export async function getTotalsByType(userId, month) {
+  const match = month
+    ? buildMonthAggregationFilter(userId, month)
+    : { user: new mongoose.Types.ObjectId(userId) };
   const rows = await Transaction.aggregate([
-    { $match: buildMonthAggregationFilter(userId, month) },
+    { $match: match },
     { $group: { _id: "$type", total: { $sum: "$amount" } } },
   ]);
 

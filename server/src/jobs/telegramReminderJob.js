@@ -12,8 +12,8 @@ import { DESCRIPTION_MAX_LENGTH, MAX_AMOUNT, MIN_AMOUNT } from "../constants/val
 import { Reminder } from "../models/Reminder.js";
 import { User } from "../models/User.js";
 import { payReminder } from "../services/reminderService.js";
-import { createTransaction } from "../services/transactionService.js";
-import { hasValidPrecision } from "../utils/money.js";
+import { createTransaction, getTotalsByType } from "../services/transactionService.js";
+import { hasValidPrecision, roundMoney } from "../utils/money.js";
 
 const TIME_ZONE = "Asia/Kolkata";
 const CHECK_INTERVAL_MS = 60 * 1000;
@@ -84,6 +84,16 @@ export function isPaidCommand(text) {
     .toLowerCase()
     .replace(/[.!]+$/, "");
   return word === "paid" || word === "/paid" || /^\/paid@[a-z0-9_]+$/.test(word);
+}
+
+// "bal" asks for the account's available balance. Nothing else counts.
+export function isBalanceCommand(text) {
+  if (typeof text !== "string") return false;
+  const word = text
+    .trim()
+    .toLowerCase()
+    .replace(/[.!]+$/, "");
+  return word === "bal" || word === "/bal" || /^\/bal@[a-z0-9_]+$/.test(word);
 }
 
 const EXPENSE_MESSAGE = /^(?:₹\s*|rs\.?\s*)?([\d,]+(?:\.\d+)?)\s+for\s+(\S.*)$/i;
@@ -345,6 +355,21 @@ async function saveTelegramExpense(expense) {
   console.info(`Telegram expense saved: ${expense.amount} ${expense.category}`);
 }
 
+async function handleBalanceMessage() {
+  const account = await findChatAccount();
+  if (!account) {
+    await sendTelegramMessage("Couldn't read the balance because there is no account yet.");
+    return;
+  }
+
+  const { income, expense } = await getTotalsByType(account.id);
+  const balance = roundMoney(income - expense);
+  const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
+    balance,
+  );
+  await sendTelegramMessage(`Available Balance - ${money}`);
+}
+
 async function handleUpdate(update) {
   const message = update.message;
   if (!message || message.from?.is_bot) return;
@@ -353,6 +378,11 @@ async function handleUpdate(update) {
 
   if (isPaidCommand(message.text)) {
     await handlePaidMessage(message.reply_to_message?.message_id);
+    return;
+  }
+
+  if (isBalanceCommand(message.text)) {
+    await handleBalanceMessage();
     return;
   }
 
