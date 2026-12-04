@@ -1,19 +1,25 @@
-// Sends a Telegram message when a reminder's due date and time arrive.
-// The bot token and chat id live in the environment, not in the reminder code.
-// Checked every minute in India time. A reminder is claimed before sending, so a restart
-// or a second server cannot deliver the same bill twice. A failed send is tried again.
+// Telegram for bill reminders: send a message at the due time, and mark the bill paid
+// when that chat replies "Paid". The bot token and chat id live in the environment.
+// Outgoing messages are checked every minute in India time. A reminder is claimed before
+// sending, so a restart or a second server cannot deliver the same bill twice.
+// Incoming messages are read with long polling, and only this chat can mark a bill paid.
 
 import { env } from "../config/env.js";
 import { REMINDER_STATUS } from "../constants/reminder.js";
 import { Reminder } from "../models/Reminder.js";
+import { payReminder } from "../services/reminderService.js";
 
 const TIME_ZONE = "Asia/Kolkata";
 const CHECK_INTERVAL_MS = 60 * 1000;
 const TELEGRAM_TIMEOUT_MS = 15_000;
+const POLL_TIMEOUT_SECONDS = 25;
+const POLL_REQUEST_TIMEOUT_MS = 35_000;
 const MAX_SENDS_PER_CHECK = 10;
 const DEFAULT_NOTIFY_TIME = "09:00";
 
 let isChecking = false;
+let isPolling = false;
+let pollOffset = 0;
 
 export function isTelegramConfigured() {
   return Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID);
@@ -48,6 +54,16 @@ export function isReminderDue(dueDate, notifyTime, clock) {
   return time <= clock.time;
 }
 
+// "Paid", "paid", "paid." and the /paid command. Nothing else counts.
+export function isPaidCommand(text) {
+  if (typeof text !== "string") return false;
+  const word = text
+    .trim()
+    .toLowerCase()
+    .replace(/[.!]+$/, "");
+  return word === "paid" || word === "/paid" || /^\/paid@[a-z0-9_]+$/.test(word);
+}
+
 function formatClock(hhmm) {
   const [hour, minute] = hhmm.split(":").map(Number);
   return new Date(Date.UTC(2020, 0, 1, hour, minute)).toLocaleTimeString("en-IN", {
@@ -77,30 +93,17 @@ function formatReminder(reminder) {
     `Due ${when}`,
   ];
   if (reminder.note) lines.push("", reminder.note);
+  lines.push("", "Reply Paid to mark it paid.");
   return lines.join("\n");
 }
 
 async function sendTelegramMessage(text) {
-  let response;
-  try {
-    response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: env.TELEGRAM_CHAT_ID,
-        text,
-        disable_web_page_preview: true,
-      }),
-      signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS),
-    });
-  } catch (error) {
-    throw new Error(`Couldn't reach Telegram: ${error.message}`);
-  }
-
-  const body = await response.json().catch(() => null);
-  if (!response.ok || !body?.ok) {
-    throw new Error(body?.description || "Telegram refused the message");
-  }
+  const result = await callTelegram(
+    "sendMessage",
+    { chat_id: env.TELEGRAM_CHAT_ID, text, disable_web_page_preview: true },
+    TELEGRAM_TIMEOUT_MS,
+  );
+  return result?.message_id ?? null;
 }
 
 async function sendDueReminders(now = new Date()) {
@@ -122,7 +125,10 @@ async function sendDueReminders(now = new Date()) {
     if (!claimed) continue;
 
     try {
-      await sendTelegramMessage(formatReminder(claimed));
+      const messageId = await sendTelegramMessage(formatReminder(claimed));
+      if (messageId) {
+        await Reminder.updateOne({ _id: claimed.id }, { $set: { telegramMessageId: messageId } });
+      }
       sent += 1;
       console.info(`Telegram reminder sent: ${claimed.title}`);
     } catch (error) {
@@ -145,6 +151,143 @@ async function check() {
   }
 }
 
+function formatDueDay(dueDate) {
+  return new Date(dueDate).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+async function callTelegram(method, payload, timeoutMs) {
+  let response;
+  try {
+    response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (error) {
+    throw new Error(`Couldn't reach Telegram: ${error.message}`);
+  }
+
+  const body = await response.json().catch(() => null);
+  if (!response.ok || !body?.ok) {
+    throw new Error(body?.description || "Telegram refused the request");
+  }
+  return body.result;
+}
+
+// a reply to a reminder message targets that bill; otherwise one open bill is unambiguous
+async function findReminderToPay(replyMessageId) {
+  if (replyMessageId) {
+    const replied = await Reminder.findOne({ telegramMessageId: replyMessageId });
+    if (replied) return { reminder: replied };
+  }
+
+  const pending = await Reminder.find({ status: REMINDER_STATUS.PENDING }).sort({
+    dueDate: 1,
+    _id: 1,
+  });
+  if (pending.length === 1) return { reminder: pending[0] };
+  if (pending.length === 0) return { reminder: null };
+
+  const notified = pending.filter((reminder) => reminder.notifiedAt);
+  if (notified.length === 1) return { reminder: notified[0] };
+  return { reminder: null, choices: pending };
+}
+
+async function handlePaidMessage(replyMessageId) {
+  const { reminder, choices } = await findReminderToPay(replyMessageId);
+
+  if (!reminder && choices) {
+    const lines = ["Reply Paid to the reminder you have paid:", ""];
+    for (const choice of choices) lines.push(`• ${choice.title}`);
+    await sendTelegramMessage(lines.join("\n"));
+    return;
+  }
+
+  if (!reminder) {
+    await sendTelegramMessage("There's no open reminder to mark as paid.");
+    return;
+  }
+
+  if (reminder.status === REMINDER_STATUS.PAID) {
+    await sendTelegramMessage(`${reminder.title} is already paid.`);
+    return;
+  }
+
+  const { nextReminder } = await payReminder(reminder.user, reminder.id);
+  const lines = [`Marked ${reminder.title} as paid.`];
+  if (nextReminder) lines.push(`Next one is set for ${formatDueDay(nextReminder.dueDate)}.`);
+  await sendTelegramMessage(lines.join("\n"));
+  console.info(`Telegram marked paid: ${reminder.title}`);
+}
+
+async function handleUpdate(update) {
+  const message = update.message;
+  if (!message || String(message.chat?.id) !== env.TELEGRAM_CHAT_ID) return;
+  if (!isPaidCommand(message.text)) return;
+  await handlePaidMessage(message.reply_to_message?.message_id);
+}
+
+async function pollOnce() {
+  if (isPolling) return;
+  isPolling = true;
+  try {
+    const updates = await callTelegram(
+      "getUpdates",
+      { offset: pollOffset, timeout: POLL_TIMEOUT_SECONDS, allowed_updates: ["message"] },
+      POLL_REQUEST_TIMEOUT_MS,
+    );
+
+    for (const update of updates ?? []) {
+      try {
+        await handleUpdate(update);
+        pollOffset = update.update_id + 1;
+      } catch (error) {
+        console.error("Telegram message failed, will retry:", error.message);
+        return;
+      }
+    }
+  } catch (error) {
+    // getUpdates refuses while a webhook is set; this bot only needs polling
+    if (String(error.message).toLowerCase().includes("webhook")) {
+      await callTelegram("deleteWebhook", {}, TELEGRAM_TIMEOUT_MS).catch(() => {});
+    }
+    console.error("Telegram poll failed, will retry:", error.message);
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+  } finally {
+    isPolling = false;
+  }
+}
+
+// drop messages already sitting in the queue, so an old "Paid" does not mark a new bill
+async function skipBacklog() {
+  let offset = 0;
+  for (;;) {
+    const updates = await callTelegram("getUpdates", { timeout: 0, offset }, TELEGRAM_TIMEOUT_MS);
+    if (!updates?.length) {
+      pollOffset = offset;
+      return;
+    }
+    offset = updates[updates.length - 1].update_id + 1;
+    pollOffset = offset;
+    if (updates.length < 100) return;
+  }
+}
+
+function listenForPaidReplies() {
+  const loop = () => {
+    pollOnce().finally(() => setTimeout(loop, 0));
+  };
+  skipBacklog()
+    .catch((error) => console.error("Telegram poll failed, will retry:", error.message))
+    .finally(loop);
+}
+
 export function startTelegramReminderJob() {
   if (!isTelegramConfigured()) {
     console.info("Telegram reminders: off (TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not set)");
@@ -153,4 +296,5 @@ export function startTelegramReminderJob() {
   console.info("Telegram reminders: on, checked every minute (India time)");
   check();
   setInterval(check, CHECK_INTERVAL_MS);
+  listenForPaidReplies();
 }

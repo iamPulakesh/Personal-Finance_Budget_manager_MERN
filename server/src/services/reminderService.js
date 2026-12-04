@@ -84,7 +84,10 @@ export async function updateReminder(userId, id, data) {
 
   reminder.set(data);
   // a new date or time should send again, even if the old slot already notified
-  if (scheduleChanged) reminder.notifiedAt = null;
+  if (scheduleChanged) {
+    reminder.notifiedAt = null;
+    reminder.telegramMessageId = null;
+  }
   await reminder.save();
   return toReminder(reminder);
 }

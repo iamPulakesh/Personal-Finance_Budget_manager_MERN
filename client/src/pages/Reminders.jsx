@@ -1,6 +1,6 @@
 // Reminders page: upcoming and overdue bills, plus the ones already marked paid.
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   createReminder,
   deleteReminder,
@@ -35,6 +35,21 @@ export default function Reminders() {
 
   const fetchPaid = useCallback(() => listReminders(REMINDER_STATUS.PAID), []);
   const paid = useFetch(fetchPaid);
+
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible") {
+        open.reload();
+        paid.reload();
+      }
+    };
+    document.addEventListener("visibilitychange", refresh);
+    const timer = setInterval(refresh, 15000);
+    return () => {
+      document.removeEventListener("visibilitychange", refresh);
+      clearInterval(timer);
+    };
+  }, [open.reload, paid.reload]);
 
   const [editor, setEditor] = useState(null);
   const [payingId, setPayingId] = useState(null);

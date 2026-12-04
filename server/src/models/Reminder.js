@@ -32,6 +32,8 @@ const reminderSchema = new mongoose.Schema(
     paidAt: { type: Date, default: null },
     // set once the Telegram message has been sent, so it is not sent again
     notifiedAt: { type: Date, default: null },
+    // the message the bot sent, so a reply of "Paid" marks this reminder
+    telegramMessageId: { type: Number, default: null },
   },
   baseSchemaOptions,
 );
@@ -40,5 +42,6 @@ const reminderSchema = new mongoose.Schema(
 reminderSchema.index({ user: 1, status: 1, dueDate: 1 });
 // the Telegram job looks for pending reminders that have not been sent yet
 reminderSchema.index({ status: 1, notifiedAt: 1, dueDate: 1 });
+reminderSchema.index({ telegramMessageId: 1 }, { sparse: true });
 
 export const Reminder = mongoose.model("Reminder", reminderSchema);
