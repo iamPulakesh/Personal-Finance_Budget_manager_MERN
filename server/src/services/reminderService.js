@@ -1,6 +1,5 @@
 // Reminder logic: list, create, update, delete, and mark a bill paid.
 
-import { REPORT_TIME_ZONE } from "../constants/report.js";
 import {
   PAID_REMINDER_LIST_LIMIT,
   REMINDER_REPEATS,
@@ -11,8 +10,7 @@ import { DESCRIPTION_MAX_LENGTH } from "../constants/validation.js";
 import { Reminder } from "../models/Reminder.js";
 import { Transaction } from "../models/Transaction.js";
 import { ApiError } from "../utils/ApiError.js";
-import { addUtcMonths, getDayStart, getEarliestDueInstant } from "../utils/dates.js";
-import { getNowIn } from "../utils/reportPeriod.js";
+import { addUtcMonths, getEarliestDueInstant } from "../utils/dates.js";
 import { createTransaction } from "./transactionService.js";
 
 const NOT_FOUND_MESSAGE = "Reminder not found";
@@ -110,7 +108,7 @@ function expenseDescription({ title, note }) {
 }
 
 /**
- * Marks the reminder paid and records the amount as an expense today (India time),
+ * Marks the reminder paid and records the amount as an expense at this moment,
  * so the month's net balance comes down. A monthly bill also gets its next reminder.
  */
 export async function payReminder(userId, id) {
@@ -126,7 +124,7 @@ export async function payReminder(userId, id) {
     amount: reminder.amount,
     category: reminder.category,
     description: expenseDescription(reminder),
-    date: getDayStart(getNowIn(REPORT_TIME_ZONE).day),
+    date: new Date(),
   });
 
   try {

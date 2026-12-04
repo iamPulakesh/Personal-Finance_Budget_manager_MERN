@@ -3,7 +3,7 @@
 import { Badge } from "../../components/Badge.jsx";
 import { Button } from "../../components/Button.jsx";
 import { TRANSACTION_TYPES } from "../../utils/constants.js";
-import { formatDate } from "../../utils/dates.js";
+import { formatTransactionDate, formatTransactionTime } from "../../utils/dates.js";
 import { formatCurrency } from "../../utils/format.js";
 
 const TYPE_TONE = {
@@ -20,6 +20,7 @@ export function TransactionTable({ transactions, onEdit, onDelete, deletingId })
           <th>Category</th>
           <th>Type</th>
           <th>Date</th>
+          <th>Time</th>
           <th className="table__amount">Amount</th>
           <th>
             <span className="visually-hidden">Actions</span>
@@ -41,7 +42,10 @@ export function TransactionTable({ transactions, onEdit, onDelete, deletingId })
                 <Badge tone={TYPE_TONE[transaction.type]}>{transaction.type}</Badge>
               </td>
               <td data-label="Date" className="table__date table__muted mono">
-                {formatDate(transaction.date)}
+                {formatTransactionDate(transaction.date)}
+              </td>
+              <td data-label="Time" className="table__time table__muted mono">
+                {formatTransactionTime(transaction)}
               </td>
               <td data-label="Amount" className={`table__amount mono amount--${transaction.type}`}>
                 {isIncome ? "+" : "-"}

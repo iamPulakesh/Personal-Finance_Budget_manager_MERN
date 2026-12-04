@@ -725,7 +725,8 @@ button {
   color: var(--color-muted);
 }
 
-.table__date {
+.table__date,
+.table__time {
   white-space: nowrap;
 }
 
@@ -1145,7 +1146,8 @@ html:has(.modal[open]) {
   /* transaction table becomes a list of cards:
      description   amount
      category        date
-     type    edit  delete */
+     type            time
+     edit  delete */
   .table,
   .table tbody {
     display: block;
@@ -1165,7 +1167,8 @@ html:has(.modal[open]) {
     grid-template-areas:
       "name amount"
       "category date"
-      "type actions";
+      "type time"
+      "actions actions";
     gap: var(--space-1) var(--space-4);
     align-items: center;
     padding: var(--space-4) var(--gutter);
@@ -1199,6 +1202,11 @@ html:has(.modal[open]) {
     grid-area: date;
     font-size: var(--text-sm);
     text-align: right;
+  }
+
+  .table .table__time {
+    grid-area: time;
+    font-size: var(--text-sm);
   }
 
   .table .table__type {

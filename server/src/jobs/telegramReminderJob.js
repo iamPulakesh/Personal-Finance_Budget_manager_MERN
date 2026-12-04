@@ -13,7 +13,6 @@ import { Reminder } from "../models/Reminder.js";
 import { User } from "../models/User.js";
 import { payReminder } from "../services/reminderService.js";
 import { createTransaction } from "../services/transactionService.js";
-import { getDayStart } from "../utils/dates.js";
 import { hasValidPrecision } from "../utils/money.js";
 
 const TIME_ZONE = "Asia/Kolkata";
@@ -336,7 +335,7 @@ async function saveTelegramExpense(expense) {
     amount: expense.amount,
     category: expense.category,
     description: expense.description,
-    date: getDayStart(getIndiaClock().day),
+    date: new Date(),
   });
 
   const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(

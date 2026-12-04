@@ -6,7 +6,7 @@ import { Notice } from "../../components/Notice.jsx";
 import { Select } from "../../components/Select.jsx";
 import { useForm } from "../../hooks/useForm.js";
 import { TRANSACTION_TYPE_OPTIONS, TRANSACTION_TYPES, VALIDATION } from "../../utils/constants.js";
-import { getToday, toDateInputValue } from "../../utils/dates.js";
+import { getToday, toTransactionInstant, transactionDateInputValue } from "../../utils/dates.js";
 import { toOptions } from "../../utils/format.js";
 import { validateTransaction } from "../../utils/validation.js";
 
@@ -17,7 +17,7 @@ const getInitialValues = (transaction) =>
         amount: String(transaction.amount),
         category: transaction.category,
         description: transaction.description,
-        date: toDateInputValue(transaction.date),
+        date: transactionDateInputValue(transaction.date),
       }
     : {
         type: TRANSACTION_TYPES.EXPENSE,
@@ -32,7 +32,12 @@ export function TransactionForm({ categories, transaction, onSubmit, onCancel })
     useForm({
       initialValues: getInitialValues(transaction),
       validate: validateTransaction,
-      onSubmit: (formValues) => onSubmit({ ...formValues, amount: Number(formValues.amount) }),
+      onSubmit: (formValues) =>
+        onSubmit({
+          ...formValues,
+          amount: Number(formValues.amount),
+          date: toTransactionInstant(formValues.date, transaction?.date),
+        }),
     });
 
   const handleTypeChange = (event) => {
