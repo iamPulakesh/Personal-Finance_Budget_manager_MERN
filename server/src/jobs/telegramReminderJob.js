@@ -220,7 +220,7 @@ async function handlePaidMessage(replyMessageId) {
   }
 
   const { nextReminder } = await payReminder(reminder.user, reminder.id);
-  const lines = [`Marked ${reminder.title} as paid.`];
+  const lines = [`Marked ${reminder.title} as paid. It was added to this month's expenses.`];
   if (nextReminder) lines.push(`Next one is set for ${formatDueDay(nextReminder.dueDate)}.`);
   await sendTelegramMessage(lines.join("\n"));
   console.info(`Telegram marked paid: ${reminder.title}`);

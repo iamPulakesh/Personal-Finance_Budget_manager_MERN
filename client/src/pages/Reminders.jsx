@@ -74,8 +74,8 @@ export default function Reminders() {
       const result = await payReminder(reminder.id);
       showSuccess(
         result.nextReminder
-          ? `${reminder.title} marked as paid. Next one is set for ${formatDate(result.nextReminder.dueDate)}.`
-          : `${reminder.title} marked as paid`,
+          ? `${reminder.title} marked as paid and added to this month's expenses. Next one is set for ${formatDate(result.nextReminder.dueDate)}.`
+          : `${reminder.title} marked as paid and added to this month's expenses`,
       );
     } catch (payError) {
       showError(getErrorMessage(payError));

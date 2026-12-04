@@ -1,13 +1,19 @@
 // Reminder logic: list, create, update, delete, and mark a bill paid.
 
+import { REPORT_TIME_ZONE } from "../constants/report.js";
 import {
   PAID_REMINDER_LIST_LIMIT,
   REMINDER_REPEATS,
   REMINDER_STATUS,
 } from "../constants/reminder.js";
+import { TRANSACTION_TYPES } from "../constants/transactionTypes.js";
+import { DESCRIPTION_MAX_LENGTH } from "../constants/validation.js";
 import { Reminder } from "../models/Reminder.js";
+import { Transaction } from "../models/Transaction.js";
 import { ApiError } from "../utils/ApiError.js";
-import { addUtcMonths, getEarliestDueInstant } from "../utils/dates.js";
+import { addUtcMonths, getDayStart, getEarliestDueInstant } from "../utils/dates.js";
+import { getNowIn } from "../utils/reportPeriod.js";
+import { createTransaction } from "./transactionService.js";
 
 const NOT_FOUND_MESSAGE = "Reminder not found";
 
@@ -98,9 +104,14 @@ export async function deleteReminder(userId, id) {
   if (!reminder) throw ApiError.notFound(NOT_FOUND_MESSAGE);
 }
 
+function expenseDescription({ title, note }) {
+  const text = note ? `${title}: ${note}` : title;
+  return text.slice(0, DESCRIPTION_MAX_LENGTH);
+}
+
 /**
- * Marks the reminder paid. A monthly bill also gets its next open reminder,
- * on the same day next month.
+ * Marks the reminder paid and records the amount as an expense today (India time),
+ * so the month's net balance comes down. A monthly bill also gets its next reminder.
  */
 export async function payReminder(userId, id) {
   const reminder = await Reminder.findOne({ _id: id, user: userId });
@@ -110,9 +121,22 @@ export async function payReminder(userId, id) {
     throw ApiError.badRequest("This reminder is already paid");
   }
 
-  reminder.status = REMINDER_STATUS.PAID;
-  reminder.paidAt = new Date();
-  await reminder.save();
+  const transaction = await createTransaction(userId, {
+    type: TRANSACTION_TYPES.EXPENSE,
+    amount: reminder.amount,
+    category: reminder.category,
+    description: expenseDescription(reminder),
+    date: getDayStart(getNowIn(REPORT_TIME_ZONE).day),
+  });
+
+  try {
+    reminder.status = REMINDER_STATUS.PAID;
+    reminder.paidAt = new Date();
+    await reminder.save();
+  } catch (error) {
+    await Transaction.deleteOne({ _id: transaction.id, user: userId });
+    throw error;
+  }
 
   let nextReminder = null;
   if (reminder.repeats === REMINDER_REPEATS.MONTHLY) {

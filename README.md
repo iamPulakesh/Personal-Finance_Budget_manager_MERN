@@ -8,7 +8,7 @@ A web app that helps you keep track of your money. You record what you earn and 
 - **Dashboard**: pick any month to see your total income, total expenses and what's left, a chart of where your money went, and how each budget is doing.
 - **Transactions**: add, edit and delete your income and expenses. Filter them by type, category or month, and go through your expenditure history.
 - **Budgets**: set a monthly limit for any expense category and save yourself from going over the limit.
-- **Reminders**: set a future due date for a bill or expense, see what is overdue or coming up, and mark it paid. A monthly bill can add the next reminder for you. At the time you set on that date, a Telegram message is sent to your chat. Replying `Paid` in that chat marks the bill paid here.
+- **Reminders**: set a future due date for a bill or expense, see what is overdue or coming up, and mark it paid. Marking it paid records the amount as an expense, so the net balance comes down. A monthly bill can add the next reminder for you. At the time you set on that date, a Telegram message is sent to your chat. Replying `Paid` in that chat marks the bill paid here.
 
 ## Tech stack
 
