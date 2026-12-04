@@ -27,6 +27,7 @@ const FORMAT_REPLY = [
   "Use the proper format to send a message.",
   "Example: <amount> for <category_of_expense>",
 ].join("\n");
+const COMMANDS_REPLY = ["Commands", "bal", "<amount> for <category_of_expense>"].join("\n");
 const CONFLICT_WAIT_MS = 20_000;
 
 let isChecking = false;
@@ -94,6 +95,13 @@ export function isBalanceCommand(text) {
     .toLowerCase()
     .replace(/[.!]+$/, "");
   return word === "bal" || word === "/bal" || /^\/bal@[a-z0-9_]+$/.test(word);
+}
+
+// "commands" lists what this chat accepts.
+export function isCommandsCommand(text) {
+  if (typeof text !== "string") return false;
+  const word = text.trim().toLowerCase().replace(/[.!]+$/, "");
+  return word === "commands" || word === "/commands" || /^\/commands@[a-z0-9_]+$/.test(word);
 }
 
 const EXPENSE_MESSAGE = /^(?:₹\s*|rs\.?\s*)?([\d,]+(?:\.\d+)?)\s+for\s+(\S.*)$/i;
@@ -383,6 +391,11 @@ async function handleUpdate(update) {
 
   if (isBalanceCommand(message.text)) {
     await handleBalanceMessage();
+    return;
+  }
+
+  if (isCommandsCommand(message.text)) {
+    await sendTelegramMessage(COMMANDS_REPLY);
     return;
   }
 
