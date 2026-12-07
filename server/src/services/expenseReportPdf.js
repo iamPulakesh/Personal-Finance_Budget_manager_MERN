@@ -31,6 +31,7 @@ const CATEGORY_COLORS = [
   "#94a3b8",
   "#a3e635",
   "#d6a77a",
+  "#e879f9",
 ];
 
 const MARGIN = 48;

@@ -11,6 +11,7 @@ export const EXPENSE_CATEGORIES = Object.freeze([
   "Utilities",
   "Entertainment",
   "Health",
+  "Grooming",
   "Other",
 ]);
 
