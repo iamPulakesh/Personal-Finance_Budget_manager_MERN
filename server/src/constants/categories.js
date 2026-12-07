@@ -4,6 +4,7 @@ import { TRANSACTION_TYPES } from "./transactionTypes.js";
 
 export const EXPENSE_CATEGORIES = Object.freeze([
   "Food",
+  "Food@Brainware",
   "Vegetables",
   "Rent",
   "Transport",

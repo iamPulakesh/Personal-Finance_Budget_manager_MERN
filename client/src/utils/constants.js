@@ -37,9 +37,9 @@ export const VALIDATION = Object.freeze({
   AMOUNT_STEP: 0.01,
 });
 
-// colors are defined in index.css (--chart-1 ... --chart-8), one per expense category
+// colors are defined in index.css (--chart-1 ... --chart-9), one per expense category
 export const CHART_COLORS = Object.freeze(
-  Array.from({ length: 8 }, (_, index) => `var(--chart-${index + 1})`),
+  Array.from({ length: 9 }, (_, index) => `var(--chart-${index + 1})`),
 );
 
 export const NAV_ITEMS = Object.freeze([
