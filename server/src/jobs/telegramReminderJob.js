@@ -1,5 +1,6 @@
 // Telegram for this app: bill reminders, marking one paid, and saving an expense
-// typed in the chat ("50 for food at university"). The bot token and chat id live
+// from the chat: "50 for food" saves straight away, and a bare amount ("50", or
+// "50 lunch at canteen") gets category buttons to tap. The bot token and chat id live
 // in the environment. Outgoing reminders are checked every minute in India time.
 // A reminder is claimed before sending, so a restart cannot deliver it twice.
 // Incoming messages are read with long polling, and only this chat is accepted.
@@ -24,10 +25,24 @@ const MAX_SENDS_PER_CHECK = 10;
 const DEFAULT_NOTIFY_TIME = "09:00";
 
 const FORMAT_REPLY = [
-  "Use the proper format to send a message.",
-  "Example: <amount> for <category_of_expense>",
+  "Send an amount and tap a category, e.g. 70 or 70 lunch at canteen.",
+  "Or type it in one go: <amount> for <category_of_expense>",
 ].join("\n");
-const COMMANDS_REPLY = ["Commands", "bal", "<amount> for <category_of_expense>"].join("\n");
+const COMMANDS_REPLY = [
+  "Commands",
+  "bal",
+  "<amount> (then tap a category)",
+  "<amount> <note> (then tap a category)",
+  "<amount> for <category_of_expense>",
+].join("\n");
+
+// category buttons, 3 per row; a tap sends back "cat:<category>" or "cancel"
+const CATEGORY_BUTTONS_PER_ROW = 3;
+const CATEGORY_CALLBACK_PREFIX = "cat:";
+const CANCEL_CALLBACK = "cancel";
+// prompts already answered, so a quick double tap can't save the expense twice
+const MAX_REMEMBERED_PROMPTS = 500;
+const answeredPrompts = new Set();
 const CONFLICT_WAIT_MS = 20_000;
 
 let isChecking = false;
@@ -100,13 +115,19 @@ export function isBalanceCommand(text) {
 // "commands" lists what this chat accepts.
 export function isCommandsCommand(text) {
   if (typeof text !== "string") return false;
-  const word = text.trim().toLowerCase().replace(/[.!]+$/, "");
+  const word = text
+    .trim()
+    .toLowerCase()
+    .replace(/[.!]+$/, "");
   return word === "commands" || word === "/commands" || /^\/commands@[a-z0-9_]+$/.test(word);
 }
 
-const EXPENSE_MESSAGE = /^(?:₹\s*|rs\.?\s*)?([\d,]+(?:\.\d+)?)\s+for\s+(\S.*)$/i;
-const EXPENSE_HINT = "Couldn't save that. Example: <amount> for <category_of_expense>";
+// an amount, optionally followed by a note: "70", "₹70 lunch", "70 for food at university"
+const EXPENSE_MESSAGE = /^(?:₹\s*|rs\.?\s*)?([\d,]+(?:\.\d+)?)(?:\s+(\S.*))?$/i;
+const FOR_PREFIX = /^for\s+(\S.*)$/i;
+const EXPENSE_HINT = "Couldn't save that. Send an amount, e.g. 70 or 70 for food";
 
+// the first category named in the text, or null
 function matchExpenseCategory(detail) {
   const lower = detail.toLowerCase();
   let found = null;
@@ -121,12 +142,14 @@ function matchExpenseCategory(detail) {
     }
   }
 
-  return found ?? "Other";
+  return found;
 }
 
 /**
- * "50 for food at university" -> amount 50, category Food,
- * description "for food at university". Returns null when it is not an expense message.
+ * "50 for food at university" -> amount 50, category Food, description "for food at university".
+ * "50" or "50 lunch at canteen" -> category null, so the bot asks with buttons.
+ * "50 for lunch" names no category, so it is asked about too.
+ * Returns null when the text is not an expense message.
  */
 export function parseExpenseMessage(text) {
   if (typeof text !== "string") return null;
@@ -134,7 +157,7 @@ export function parseExpenseMessage(text) {
   if (!match) return null;
 
   const amount = Number(match[1].replace(/,/g, ""));
-  const detail = match[2].replace(/\s+/g, " ").trim();
+  const detail = (match[2] ?? "").replace(/\s+/g, " ").trim();
   if (
     !Number.isFinite(amount) ||
     amount < MIN_AMOUNT ||
@@ -144,10 +167,12 @@ export function parseExpenseMessage(text) {
     return { error: EXPENSE_HINT };
   }
 
+  // only the "<amount> for <category>" form takes the category from the text
+  const forDetail = detail.match(FOR_PREFIX)?.[1];
   return {
     amount,
-    category: matchExpenseCategory(detail),
-    description: `for ${detail}`.slice(0, DESCRIPTION_MAX_LENGTH),
+    category: forDetail ? matchExpenseCategory(forDetail) : null,
+    description: detail.slice(0, DESCRIPTION_MAX_LENGTH),
   };
 }
 
@@ -336,31 +361,135 @@ async function findChatAccount() {
   return users[users.length - 1];
 }
 
-async function saveTelegramExpense(expense) {
-  if (expense.error) {
-    await sendTelegramMessage(expense.error);
-    return;
-  }
+const NO_ACCOUNT_REPLY = "Couldn't save that expense because there is no account yet.";
 
+const formatRupees = (amount) =>
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(amount);
+
+const savedExpenseText = ({ amount, category, description }) =>
+  [`Added ${formatRupees(amount)} · ${category}`, description].filter(Boolean).join("\n");
+
+// saves the expense to the chat's account; false when there is no account yet
+async function createChatExpense({ amount, category, description }) {
   const account = await findChatAccount();
-  if (!account) {
-    await sendTelegramMessage("Couldn't save that expense because there is no account yet.");
-    return;
-  }
+  if (!account) return false;
 
   await createTransaction(account.id, {
     type: TRANSACTION_TYPES.EXPENSE,
-    amount: expense.amount,
-    category: expense.category,
-    description: expense.description,
+    amount,
+    category,
+    description,
     date: new Date(),
   });
+  console.info(`Telegram expense saved: ${amount} ${category}`);
+  return true;
+}
 
-  const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(
-    expense.amount,
+// "70 for food": the category was typed, so save straight away
+async function saveTelegramExpense(expense) {
+  const saved = await createChatExpense(expense);
+  await sendTelegramMessage(saved ? savedExpenseText(expense) : NO_ACCOUNT_REPLY);
+}
+
+// each button carries the amount and category ("cat:70:Food"), well under Telegram's 64-byte limit
+function buildCategoryKeyboard(amount) {
+  const buttons = EXPENSE_CATEGORIES.map((category) => ({
+    text: category,
+    callback_data: `${CATEGORY_CALLBACK_PREFIX}${amount}:${category}`,
+  }));
+  const rows = [];
+  for (let start = 0; start < buttons.length; start += CATEGORY_BUTTONS_PER_ROW) {
+    rows.push(buttons.slice(start, start + CATEGORY_BUTTONS_PER_ROW));
+  }
+  rows.push([{ text: "✕ Cancel", callback_data: CANCEL_CALLBACK }]);
+  return rows;
+}
+
+// "70" or "70 lunch at canteen": ask which category. The question replies to the
+// user's message, so a tap can read the note back from it.
+async function askForCategory(message, expense) {
+  const heading = [formatRupees(expense.amount), expense.description].filter(Boolean).join(" · ");
+  await callTelegram(
+    "sendMessage",
+    {
+      chat_id: env.TELEGRAM_CHAT_ID,
+      text: `${heading}\nWhich category?`,
+      reply_parameters: { message_id: message.message_id, allow_sending_without_reply: true },
+      reply_markup: { inline_keyboard: buildCategoryKeyboard(expense.amount) },
+    },
+    TELEGRAM_TIMEOUT_MS,
   );
-  await sendTelegramMessage(`Added ${money} · ${expense.category}\n${expense.description}`);
-  console.info(`Telegram expense saved: ${expense.amount} ${expense.category}`);
+}
+
+// these two only tidy up the chat; if Telegram refuses (e.g. a very old tap), log it and move on
+function answerTap(queryId, text) {
+  return callTelegram(
+    "answerCallbackQuery",
+    { callback_query_id: queryId, text },
+    TELEGRAM_TIMEOUT_MS,
+  ).catch((error) => console.error("Telegram tap answer failed:", error.message));
+}
+
+// rewriting the question also removes its buttons
+function replaceQuestion(question, text) {
+  return callTelegram(
+    "editMessageText",
+    { chat_id: question.chat.id, message_id: question.message_id, text },
+    TELEGRAM_TIMEOUT_MS,
+  ).catch((error) => console.error("Telegram message edit failed:", error.message));
+}
+
+function rememberAnswered(questionId) {
+  answeredPrompts.add(questionId);
+  if (answeredPrompts.size > MAX_REMEMBERED_PROMPTS) {
+    answeredPrompts.delete(answeredPrompts.values().next().value);
+  }
+}
+
+// "cat:70:Food" -> { amount: 70, category: "Food" }, or null
+function readCategoryTap(data) {
+  if (typeof data !== "string" || !data.startsWith(CATEGORY_CALLBACK_PREFIX)) return null;
+  const [amountText, ...categoryParts] = data.slice(CATEGORY_CALLBACK_PREFIX.length).split(":");
+  const amount = Number(amountText);
+  const category = categoryParts.join(":");
+  if (!Number.isFinite(amount) || !EXPENSE_CATEGORIES.includes(category)) return null;
+  return { amount, category };
+}
+
+async function handleCategoryTap(query) {
+  const question = query.message;
+  // taps from any other chat are ignored, like messages
+  if (!question || String(question.chat?.id) !== env.TELEGRAM_CHAT_ID) return;
+
+  if (answeredPrompts.has(question.message_id)) {
+    await answerTap(query.id, "Already done");
+    return;
+  }
+
+  if (query.data === CANCEL_CALLBACK) {
+    rememberAnswered(question.message_id);
+    await answerTap(query.id, "Cancelled");
+    await replaceQuestion(question, "Cancelled, nothing was saved.");
+    return;
+  }
+
+  const tap = readCategoryTap(query.data);
+  if (!tap) {
+    rememberAnswered(question.message_id);
+    await answerTap(query.id, "That option no longer exists");
+    await replaceQuestion(question, "That category no longer exists. Send the amount again.");
+    return;
+  }
+
+  // the note comes from the user's message; without it the expense is saved without one
+  const original = parseExpenseMessage(question.reply_to_message?.text);
+  const description = original?.amount === tap.amount ? original.description : "";
+  const expense = { ...tap, description };
+
+  const saved = await createChatExpense(expense);
+  rememberAnswered(question.message_id);
+  await answerTap(query.id, saved ? `Saved under ${tap.category}` : "No account yet");
+  await replaceQuestion(question, saved ? savedExpenseText(expense) : NO_ACCOUNT_REPLY);
 }
 
 async function handleBalanceMessage() {
@@ -379,6 +508,11 @@ async function handleBalanceMessage() {
 }
 
 async function handleUpdate(update) {
+  if (update.callback_query) {
+    await handleCategoryTap(update.callback_query);
+    return;
+  }
+
   const message = update.message;
   if (!message || message.from?.is_bot) return;
   if (String(message.chat?.id) !== env.TELEGRAM_CHAT_ID) return;
@@ -404,6 +538,14 @@ async function handleUpdate(update) {
     await sendTelegramMessage(FORMAT_REPLY);
     return;
   }
+  if (expense.error) {
+    await sendTelegramMessage(expense.error);
+    return;
+  }
+  if (!expense.category) {
+    await askForCategory(message, expense);
+    return;
+  }
   await saveTelegramExpense(expense);
 }
 
@@ -422,7 +564,12 @@ async function pollOnce() {
   try {
     const updates = await callTelegram(
       "getUpdates",
-      { offset: pollOffset, timeout: POLL_TIMEOUT_SECONDS, allowed_updates: ["message"] },
+      {
+        offset: pollOffset,
+        timeout: POLL_TIMEOUT_SECONDS,
+        // callback_query = a tap on a category button
+        allowed_updates: ["message", "callback_query"],
+      },
       POLL_REQUEST_TIMEOUT_MS,
       pollController.signal,
     );
